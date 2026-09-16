@@ -1,0 +1,10 @@
+# 后续 RAG / PDF 依赖示例（尚未安装，勿当作已就绪）
+# chromadb
+# sentence-transformers
+# reportlab
+# python-docx
+# pandas
+# openpyxl
+# fastapi
+# uvicorn
+# openai
