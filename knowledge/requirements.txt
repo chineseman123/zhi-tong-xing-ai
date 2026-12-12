@@ -1,0 +1,2 @@
+pymupdf==1.23.26
+rapidocr-onnxruntime==1.3.24

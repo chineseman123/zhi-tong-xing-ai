@@ -1,9 +1,13 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { hashPassword, isPasswordHash } from './services/password.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const dataDir = path.join(__dirname, '..', 'data');
+// 部署时通过 DATA_DIR 指向持久磁盘（如 Railway Volume 挂载的 /data），本地开发不设置则用 backend/data
+const dataDir = process.env.DATA_DIR
+  ? path.resolve(process.env.DATA_DIR)
+  : path.join(__dirname, '..', 'data');
 const dbPath = path.join(dataDir, 'store.json');
 
 if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
@@ -13,6 +17,7 @@ const empty = {
   planning_sessions: [],
   resumes: [],
   resume_chats: [],
+  resume_workspaces: [],
   applications: [],
   exams: [],
   interviews: [],
@@ -38,6 +43,13 @@ let state = load();
 
 function persist() {
   save(state);
+}
+
+const legacyUsers = state.users.filter((user) => user.password && !isPasswordHash(user.password));
+if (legacyUsers.length) {
+  for (const user of legacyUsers) user.password = hashPassword(user.password);
+  persist();
+  console.log(`已迁移 ${legacyUsers.length} 个旧账号的密码存储格式。`);
 }
 
 export const db = {

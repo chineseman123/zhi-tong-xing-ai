@@ -7,14 +7,7 @@ export default function MajorSuggest({ value, onChange, placeholder = '输入后
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    setQ(value || '');
-  }, [value]);
-
-  useEffect(() => {
-    if (!q.trim()) {
-      setItems([]);
-      return undefined;
-    }
+    if (!q.trim()) return undefined;
     const t = setTimeout(async () => {
       try {
         const data = await api(`/api/catalog/majors?q=${encodeURIComponent(q)}`);
@@ -35,6 +28,10 @@ export default function MajorSuggest({ value, onChange, placeholder = '输入后
         autoComplete="off"
         onChange={(e) => {
           setQ(e.target.value);
+          if (!e.target.value.trim()) {
+            setItems([]);
+            setOpen(false);
+          }
           onChange(e.target.value);
         }}
         onFocus={() => items.length && setOpen(true)}

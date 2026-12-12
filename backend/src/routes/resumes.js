@@ -6,10 +6,12 @@ import fs from 'fs';
 import { fileURLToPath } from 'url';
 import db from '../db.js';
 import { authRequired } from '../middleware/auth.js';
-import { nextResumePrompt, polishResumeDraft, RESUME_QUESTIONS } from '../services/ai.js';
+import { coachTurn, normalizeCard, openingMessage } from '../services/resumeCoach.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const uploadDir = path.join(__dirname, '..', '..', 'uploads');
+const uploadDir = process.env.DATA_DIR
+  ? path.join(path.resolve(process.env.DATA_DIR), 'uploads')
+  : path.join(__dirname, '..', '..', 'uploads');
 if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
 
 const storage = multer.diskStorage({
@@ -33,6 +35,130 @@ router.use(authRequired);
 
 function now() {
   return new Date().toISOString();
+}
+
+const PROFILE_FIELDS = {
+  name: 40,
+  phone: 30,
+  email: 80,
+  city: 40,
+  school: 60,
+  major: 60,
+  degree: 20,
+  eduStart: 10,
+  eduEnd: 10,
+  gpa: 40,
+  courses: 300,
+  honors: 300,
+  skills: 1000,
+  targetRole: 80,
+  jobDescription: 6000,
+  stage: 20,
+};
+
+function cleanStr(value, max = 80) {
+  return String(value ?? '').trim().slice(0, max);
+}
+
+/** 教育背景列表：支持本/硕/博多段 */
+function normalizeEducations(input) {
+  if (input === undefined) return undefined;
+  if (!Array.isArray(input)) return [];
+  return input
+    .slice(0, 6)
+    .map((e) => ({
+      school: cleanStr(e?.school, 60),
+      major: cleanStr(e?.major, 60),
+      degree: cleanStr(e?.degree, 20),
+      start: cleanStr(e?.start, 10),
+      end: cleanStr(e?.end, 10),
+      gpa: cleanStr(e?.gpa, 40),
+      courses: cleanStr(e?.courses, 300),
+      honors: cleanStr(e?.honors, 300),
+    }))
+    .filter((e) => e.school || e.major || e.degree);
+}
+
+function normalizeProfile(input = {}, base = {}) {
+  const next = { ...base };
+  for (const [key, max] of Object.entries(PROFILE_FIELDS)) {
+    if (input[key] === undefined) continue;
+    next[key] = String(input[key] ?? '').trim().slice(0, max);
+  }
+  const educations = normalizeEducations(input.educations);
+  if (educations !== undefined) next.educations = educations;
+  return next;
+}
+
+function defaultProfile(userId) {
+  const user = db.find('users', (u) => u.id === userId) || {};
+  return normalizeProfile({
+    name: user.name || '',
+    email: user.email || '',
+    city: user.city || '',
+    major: user.major || '',
+    degree: user.education || '',
+  });
+}
+
+/** 职业咨询里推荐过、或用户标记“想了解”的方向，用于一键带入目标岗位 */
+function suggestedTargets(userId) {
+  const sessions = db
+    .filter('planning_sessions', (s) => s.user_id === userId)
+    .sort((a, b) => (b.updated_at || '').localeCompare(a.updated_at || ''));
+  const seen = new Set();
+  const out = [];
+  const push = (title, source) => {
+    const t = String(title || '').trim();
+    if (!t || seen.has(t)) return;
+    seen.add(t);
+    out.push({ title: t, source });
+  };
+  for (const s of sessions) {
+    for (const r of s.report?.recommendations || []) push(r.title, '职业报告推荐');
+    for (const p of s.previews || []) if (p.feedback === 'like') push(p.title, '你标记想了解');
+    if (out.length >= 6) break;
+  }
+  return out.slice(0, 6);
+}
+
+function serializeWorkspace(row) {
+  return {
+    id: row.id,
+    profile: row.profile || {},
+    messages: row.messages || [],
+    cards: row.cards || [],
+    segmentTurns: row.segmentTurns || 0,
+    savedResumeId: row.savedResumeId || null,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+    suggestedTargets: suggestedTargets(row.user_id),
+  };
+}
+
+function createWorkspace(userId, profile) {
+  const ts = now();
+  const row = {
+    id: uuid(),
+    user_id: userId,
+    profile,
+    messages: [{ role: 'assistant', content: openingMessage(profile) }],
+    cards: [],
+    segmentTurns: 0,
+    savedResumeId: null,
+    created_at: ts,
+    updated_at: ts,
+  };
+  db.insert('resume_workspaces', row);
+  return row;
+}
+
+function findWorkspace(req) {
+  return db.find('resume_workspaces', (w) => w.id === req.params.id && w.user_id === req.user.id);
+}
+
+function resumeTitle(profile) {
+  return [profile.name, profile.targetRole].filter(Boolean).join('-') || '我的简历';
 }
 
 router.get('/', (req, res) => {
@@ -72,96 +198,140 @@ router.post('/upload', upload.single('file'), (req, res) => {
   res.json({ id, name, format: ext, filename: req.file.filename });
 });
 
-// AI routes MUST be before /:id
-router.post('/ai/sessions', (req, res) => {
-  const id = uuid();
-  const ts = now();
-  const first = RESUME_QUESTIONS[0];
-  const messages = [
-    { role: 'assistant', content: '你好，我是职同行简历助手。我们会用几轮对话收集经历，再用 STAR 法则帮你整理成专业表达。' },
-    { role: 'assistant', content: first.question },
-  ];
-  db.insert('resume_chats', {
-    id,
-    user_id: req.user.id,
-    messages,
-    draft: {},
-    status: 'collecting',
-    created_at: ts,
-    updated_at: ts,
-  });
-  res.json({ id, messages });
-});
-
-router.get('/ai/sessions/latest', (req, res) => {
+// Coach routes MUST be before /:id
+router.get('/coach/current', (req, res) => {
   const rows = db
-    .filter('resume_chats', (s) => s.user_id === req.user.id)
+    .filter('resume_workspaces', (w) => w.user_id === req.user.id)
     .sort((a, b) => (b.updated_at || '').localeCompare(a.updated_at || ''));
-  const row = rows[0];
-  if (!row) return res.json({ session: null });
-  res.json({
-    session: {
-      id: row.id,
-      messages: row.messages || [],
-      draft: row.draft || {},
-      status: row.status,
-    },
-  });
+  const row = rows[0] || createWorkspace(req.user.id, defaultProfile(req.user.id));
+  res.json({ workspace: serializeWorkspace(row) });
 });
 
-router.post('/ai/sessions/:id/message', async (req, res) => {
-  const row = db.find('resume_chats', (s) => s.id === req.params.id && s.user_id === req.user.id);
-  if (!row) return res.status(404).json({ error: '会话不存在' });
+router.post('/coach', (req, res) => {
+  const latest = db
+    .filter('resume_workspaces', (w) => w.user_id === req.user.id)
+    .sort((a, b) => (b.updated_at || '').localeCompare(a.updated_at || ''))[0];
+  const keepProfile = req.body?.keepProfile !== false && latest?.profile;
+  const row = createWorkspace(req.user.id, keepProfile ? latest.profile : defaultProfile(req.user.id));
+  res.json({ workspace: serializeWorkspace(row) });
+});
 
-  const content = (req.body.content || '').trim();
+router.put('/coach/:id/profile', (req, res) => {
+  const row = findWorkspace(req);
+  if (!row) return res.status(404).json({ error: '简历工作台不存在' });
+  const profile = normalizeProfile(req.body || {}, row.profile || {});
+  const updated = db.update('resume_workspaces', (w) => w.id === row.id, { profile, updated_at: now() });
+  res.json({ workspace: serializeWorkspace(updated) });
+});
+
+router.post('/coach/:id/message', async (req, res) => {
+  const row = findWorkspace(req);
+  if (!row) return res.status(404).json({ error: '简历工作台不存在' });
+  const content = String(req.body?.content || '').trim().slice(0, 3000);
   if (!content) return res.status(400).json({ error: '消息不能为空' });
 
-  const messages = [...(row.messages || [])];
-  const draft = { ...(row.draft || {}) };
-  messages.push({ role: 'user', content });
+  const messages = [...(row.messages || []), { role: 'user', content }];
+  const cards = [...(row.cards || [])];
+  const turn = await coachTurn({
+    profile: row.profile || {},
+    cards,
+    messages,
+    segmentTurns: row.segmentTurns || 0,
+    userText: content,
+  });
 
-  const pending = nextResumePrompt(draft, messages);
-  if (pending) draft[pending.key] = content;
+  let newCardId = null;
+  if (turn.card) {
+    if (turn.replaceLastCard && cards.length) cards[cards.length - 1] = turn.card;
+    else cards.push(turn.card);
+    newCardId = turn.card.id;
+  }
+  messages.push({ role: 'assistant', content: turn.reply, ...(newCardId ? { cardId: newCardId } : {}) });
 
-  const next = nextResumePrompt(draft, messages);
-  let status = row.status;
-  let polished = null;
+  const updated = db.update('resume_workspaces', (w) => w.id === row.id, {
+    messages,
+    cards,
+    segmentTurns: turn.segmentTurns,
+    updated_at: now(),
+  });
+  res.json({ workspace: serializeWorkspace(updated), newCardId, done: turn.done });
+});
 
-  if (next) {
-    messages.push({ role: 'assistant', content: next.question });
+router.put('/coach/:id/cards/:cardId', (req, res) => {
+  const row = findWorkspace(req);
+  if (!row) return res.status(404).json({ error: '简历工作台不存在' });
+  const cards = [...(row.cards || [])];
+  const idx = cards.findIndex((c) => c.id === req.params.cardId);
+  if (idx < 0) return res.status(404).json({ error: '经历卡片不存在' });
+  const card = normalizeCard({ ...cards[idx], ...(req.body || {}) }, cards[idx]);
+  if (!card) return res.status(400).json({ error: '经历名称和内容不能都为空' });
+  cards[idx] = card;
+  const updated = db.update('resume_workspaces', (w) => w.id === row.id, { cards, updated_at: now() });
+  res.json({ workspace: serializeWorkspace(updated) });
+});
+
+router.delete('/coach/:id/cards/:cardId', (req, res) => {
+  const row = findWorkspace(req);
+  if (!row) return res.status(404).json({ error: '简历工作台不存在' });
+  const cards = (row.cards || []).filter((c) => c.id !== req.params.cardId);
+  const updated = db.update('resume_workspaces', (w) => w.id === row.id, { cards, updated_at: now() });
+  res.json({ workspace: serializeWorkspace(updated) });
+});
+
+router.put('/coach/:id/cards-order', (req, res) => {
+  const row = findWorkspace(req);
+  if (!row) return res.status(404).json({ error: '简历工作台不存在' });
+  const order = Array.isArray(req.body?.order) ? req.body.order : [];
+  const byId = new Map((row.cards || []).map((c) => [c.id, c]));
+  const cards = order.map((id) => byId.get(id)).filter(Boolean);
+  for (const c of row.cards || []) if (!order.includes(c.id)) cards.push(c);
+  const updated = db.update('resume_workspaces', (w) => w.id === row.id, { cards, updated_at: now() });
+  res.json({ workspace: serializeWorkspace(updated) });
+});
+
+/** 批量替换经历卡片（编辑简历信息弹窗用：手动增删改所有经历） */
+router.put('/coach/:id/cards-all', (req, res) => {
+  const row = findWorkspace(req);
+  if (!row) return res.status(404).json({ error: '简历工作台不存在' });
+  const list = Array.isArray(req.body?.cards) ? req.body.cards : [];
+  const existing = new Map((row.cards || []).map((c) => [c.id, c]));
+  const cards = [];
+  for (const raw of list.slice(0, 30)) {
+    const card = normalizeCard(raw, (raw?.id && existing.get(raw.id)) || {});
+    if (card) cards.push(card);
+  }
+  const updated = db.update('resume_workspaces', (w) => w.id === row.id, { cards, updated_at: now() });
+  res.json({ workspace: serializeWorkspace(updated) });
+});
+
+router.post('/coach/:id/save', (req, res) => {
+  const row = findWorkspace(req);
+  if (!row) return res.status(404).json({ error: '简历工作台不存在' });
+  if (!(row.cards || []).length) return res.status(400).json({ error: '还没有经历卡片，先聊一段经历吧' });
+  const ts = now();
+  const content = { kind: 'coach-v1', profile: row.profile || {}, cards: row.cards || [] };
+  const existing = row.savedResumeId
+    ? db.find('resumes', (r) => r.id === row.savedResumeId && r.user_id === req.user.id)
+    : null;
+  let resumeId = existing?.id;
+  if (existing) {
+    db.update('resumes', (r) => r.id === existing.id, { content, name: resumeTitle(row.profile || {}), updated_at: ts });
   } else {
-    messages.push({ role: 'assistant', content: '信息已收集完毕，正在按 STAR 法则整理简历……' });
-    polished = await polishResumeDraft(draft);
-    status = 'generated';
-    messages.push({
-      role: 'assistant',
-      content: '已生成简历草稿。你可以在右侧预览，也可以到简历库查看。',
-    });
-
-    const resumeId = uuid();
-    const ts = now();
+    resumeId = uuid();
     db.insert('resumes', {
       id: resumeId,
       user_id: req.user.id,
-      name: `AI生成简历-${ts.slice(0, 10)}`,
+      name: resumeTitle(row.profile || {}),
       format: 'json',
       filename: null,
-      note: 'AI对话生成',
-      content: polished,
+      note: 'AI 简历教练生成',
+      content,
       created_at: ts,
       updated_at: ts,
     });
-    polished.savedResumeId = resumeId;
   }
-
-  db.update('resume_chats', (s) => s.id === row.id, {
-    messages,
-    draft,
-    status,
-    updated_at: now(),
-  });
-
-  res.json({ messages, draft, status, polished });
+  const updated = db.update('resume_workspaces', (w) => w.id === row.id, { savedResumeId: resumeId, updated_at: ts });
+  res.json({ workspace: serializeWorkspace(updated), resumeId });
 });
 
 router.get('/:id', (req, res) => {

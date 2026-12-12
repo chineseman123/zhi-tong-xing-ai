@@ -11,9 +11,16 @@ function loadJson(name) {
 
 const majorsPack = loadJson('majors.json');
 const industriesPack = loadJson('industries.json');
+const eastMoneyPack = loadJson('eastmoney-industry-map.json');
 
 export const majors = majorsPack.items;
 export const industries = industriesPack.items;
+
+const eastMoneyByPath = new Map(eastMoneyPack.items.map((item) => [item.eastmoney, item]));
+
+export function mapEastMoneyIndustry(name) {
+  return eastMoneyByPath.get(String(name || '').trim()) || null;
+}
 
 export function searchMajors(q, limit = 12) {
   const query = String(q || '').trim();

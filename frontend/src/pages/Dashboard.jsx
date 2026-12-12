@@ -37,8 +37,14 @@ export default function Dashboard() {
 
   return (
     <main className="page page-wide">
-      <h2 style={{ fontFamily: 'var(--display)' }}>数据看板</h2>
-      {error && <p style={{ color: 'var(--danger)' }}>{error}</p>}
+      <div className="page-heading dash-head">
+        <div>
+          <div className="eyebrow">用数据校准策略</div>
+          <h1>数据看板</h1>
+          <p>看清投递节奏和漏斗损耗，把精力放在真正需要改善的环节。</p>
+        </div>
+      </div>
+      {error && <p className="notice error">{error}</p>}
 
       <div className="grid-4" style={{ marginBottom: 18 }}>
         <div className="stat"><div className="n">{stats?.overview?.total ?? 0}</div><div className="l">累计投递</div></div>
@@ -56,8 +62,11 @@ export default function Dashboard() {
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(20,35,31,0.08)" />
                 <XAxis dataKey="name" />
                 <YAxis allowDecimals={false} />
-                <Tooltip />
-                <Bar dataKey="value" fill="#0f6b5c" radius={[8, 8, 0, 0]} />
+                <Tooltip
+                  formatter={(value) => [value, '数量']}
+                  labelFormatter={(label) => `阶段：${label}`}
+                />
+                <Bar dataKey="value" name="数量" fill="#0f6b5c" radius={[8, 8, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -82,8 +91,11 @@ export default function Dashboard() {
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(20,35,31,0.08)" />
                 <XAxis dataKey="date" tickFormatter={(v) => v.slice(5)} />
                 <YAxis allowDecimals={false} />
-                <Tooltip />
-                <Bar dataKey="count" fill="#c9782a" radius={[8, 8, 0, 0]} />
+                <Tooltip
+                  formatter={(value) => [value, '数量']}
+                  labelFormatter={(label) => `日期：${label}`}
+                />
+                <Bar dataKey="count" name="数量" fill="#c9782a" radius={[8, 8, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>

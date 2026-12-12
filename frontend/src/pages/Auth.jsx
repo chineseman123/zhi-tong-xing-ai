@@ -1,11 +1,13 @@
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { api, setAuth } from '../api';
 import MajorSuggest from '../components/MajorSuggest';
 
 export default function Auth({ mode = 'login' }) {
-  const isLogin = mode === 'login';
   const navigate = useNavigate();
+  const [tab, setTab] = useState(mode);
+  useEffect(() => setTab(mode), [mode]);
+  const isLogin = tab === 'login';
   const [form, setForm] = useState({
     name: '',
     email: '',
@@ -39,6 +41,14 @@ export default function Auth({ mode = 'login' }) {
   return (
     <main className="page">
       <form className="panel auth-box" onSubmit={submit}>
+        <div className="segmented auth-tabs">
+          <button type="button" className={isLogin ? 'active' : ''} onClick={() => { setTab('login'); setError(''); navigate('/login', { replace: true }); }}>
+            登录
+          </button>
+          <button type="button" className={!isLogin ? 'active' : ''} onClick={() => { setTab('register'); setError(''); navigate('/register', { replace: true }); }}>
+            注册
+          </button>
+        </div>
         <h2>{isLogin ? '登录职同行AI' : '注册账号'}</h2>
         <p className="muted">本地试用账号，填完就可以开始聊。</p>
         {!isLogin && (
@@ -53,7 +63,14 @@ export default function Auth({ mode = 'login' }) {
         </div>
         <div className="field">
           <label>密码</label>
-          <input type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} required />
+          <input
+            type="password"
+            minLength={isLogin ? undefined : 8}
+            value={form.password}
+            onChange={(e) => setForm({ ...form, password: e.target.value })}
+            required
+          />
+          {!isLogin && <span className="helper">至少 8 位；密码只保存为不可逆哈希。</span>}
         </div>
         {!isLogin && (
           <>
@@ -92,15 +109,7 @@ export default function Auth({ mode = 'login' }) {
           {loading ? '提交中…' : isLogin ? '登录' : '注册并开始'}
         </button>
         <p className="muted" style={{ marginTop: 14 }}>
-          {isLogin ? (
-            <>
-              还没有账号？<Link to="/register">去注册</Link>
-            </>
-          ) : (
-            <>
-              已有账号？<Link to="/login">去登录</Link>
-            </>
-          )}
+          {isLogin ? '还没有账号？点上面「注册」直接切换。' : '已有账号？点上面「登录」直接切换。'}
         </p>
       </form>
     </main>

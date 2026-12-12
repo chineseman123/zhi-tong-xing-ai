@@ -1,0 +1,13 @@
+{
+  "name": "zhitonghang-knowledge",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "parse:whitepaper": "node parse-whitepaper.mjs",
+    "parse:reports": "node parse-reports.mjs",
+    "ocr:ai-charts": ".venv\\Scripts\\python.exe ocr-ai-charts.py"
+  },
+  "dependencies": {
+    "pdfjs-dist": "6.3.289"
+  }
+}

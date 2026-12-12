@@ -1,0 +1,1735 @@
+{
+  "source": "东财行业全称对齐到用户一级/二级。confirmed 来自资料库/东财行业待你确认.xlsx，rule 为已确定的直接规则。",
+  "count": 247,
+  "items": [
+    {
+      "eastmoney": "互联网-互联网商务-电子商务B2B",
+      "l1": "传媒",
+      "l2": "互联网传媒",
+      "companies": 15,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "互联网-互联网商务-网上购物",
+      "l1": "消费",
+      "l2": "商贸零售",
+      "companies": 3,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "互联网-互联网技术-云服务(含IDC、CDN)",
+      "l1": "电子通信",
+      "l2": "通信服务（产品、运营）",
+      "companies": 15,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "互联网-互联网服务-其他互联网服务",
+      "l1": "电子通信",
+      "l2": "通信服务（产品、运营）",
+      "companies": 44,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "互联网-互联网服务-游戏娱乐",
+      "l1": "传媒",
+      "l2": "文化传媒",
+      "companies": 24,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "互联网-互联网服务-综合互联网服务",
+      "l1": "电子通信",
+      "l2": "通信服务（产品、运营）",
+      "companies": 12,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "互联网-互联网服务-网络媒体",
+      "l1": "传媒",
+      "l2": "文化传媒",
+      "companies": 7,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "互联网-互联网金融-其他互联网金融",
+      "l1": "金融",
+      "l2": "多元金融",
+      "companies": 6,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "互联网-互联网金融-第三方支付",
+      "l1": "金融",
+      "l2": "多元金融",
+      "companies": 2,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "交运设备-其他交运设备-其他交运设备",
+      "l1": "机电设备",
+      "l2": "电气自动化设备",
+      "companies": 17,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "交运设备-摩托车-摩托车",
+      "l1": "机电设备",
+      "l2": "电气自动化设备",
+      "companies": 3,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "交运设备-汽车-乘用车",
+      "l1": "机电设备",
+      "l2": "汽车制造",
+      "companies": 11,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "交运设备-汽车-其他专用车辆",
+      "l1": "机电设备",
+      "l2": "汽车制造",
+      "companies": 1,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "交运设备-汽车-商用车",
+      "l1": "机电设备",
+      "l2": "汽车制造",
+      "companies": 11,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "交运设备-汽车-汽车服务",
+      "l1": "机电设备",
+      "l2": "汽车制造",
+      "companies": 6,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "交运设备-汽车-汽车销售",
+      "l1": "消费",
+      "l2": "商贸零售",
+      "companies": 8,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "交运设备-汽车-汽车零部件",
+      "l1": "机电设备",
+      "l2": "汽车制造",
+      "companies": 257,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "交运设备-轨道交通设备-轨道交通设备",
+      "l1": "机电设备",
+      "l2": "电气自动化设备",
+      "companies": 14,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "交运设备-铁路设备-其他铁路设备",
+      "l1": "机电设备",
+      "l2": "电气自动化设备",
+      "companies": 2,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "交运设备-铁路设备-铁路专用设备及器材",
+      "l1": "机电设备",
+      "l2": "电气自动化设备",
+      "companies": 13,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "交运设备-铁路设备-铁路车辆及动车组",
+      "l1": "机电设备",
+      "l2": "电气自动化设备",
+      "companies": 2,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "交通运输-公路铁路-公交",
+      "l1": "交通运输",
+      "l2": "公交",
+      "companies": 6,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "交通运输-公路铁路-铁路运输",
+      "l1": "交通运输",
+      "l2": "铁路运输",
+      "companies": 8,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "交通运输-公路铁路-高速公路",
+      "l1": "交通运输",
+      "l2": "高速公路",
+      "companies": 22,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "交通运输-港口航运-港口",
+      "l1": "交通运输",
+      "l2": "港口",
+      "companies": 20,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "交通运输-港口航运-航运",
+      "l1": "交通运输",
+      "l2": "航运",
+      "companies": 20,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "交通运输-物流-物流",
+      "l1": "交通运输",
+      "l2": "物流",
+      "companies": 43,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "交通运输-航空机场-机场",
+      "l1": "交通运输",
+      "l2": "机场",
+      "companies": 5,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "交通运输-航空机场-航空",
+      "l1": "交通运输",
+      "l2": "航空运输",
+      "companies": 11,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "休闲、生活及专业服务-专业服务-其他专业服务",
+      "l1": "电子通信",
+      "l2": "通信服务（产品、运营）",
+      "companies": 63,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "休闲、生活及专业服务-专业服务-建筑装饰设计",
+      "l1": "建筑装饰",
+      "l2": "装修装饰",
+      "companies": 8,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "休闲、生活及专业服务-专业服务-调查与咨询服务",
+      "l1": "公共服务和专业服务",
+      "l2": "法律、咨询、人力资源",
+      "companies": 18,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "休闲、生活及专业服务-休闲服务-其他休闲服务",
+      "l1": "消费",
+      "l2": "商贸零售",
+      "companies": 2,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "休闲、生活及专业服务-休闲服务-旅游服务",
+      "l1": "消费",
+      "l2": "旅游综合",
+      "companies": 17,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "休闲、生活及专业服务-休闲服务-景区",
+      "l1": "消费",
+      "l2": "景点",
+      "companies": 11,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "休闲、生活及专业服务-休闲服务-酒店",
+      "l1": "消费",
+      "l2": "酒店",
+      "companies": 7,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "休闲、生活及专业服务-休闲服务-餐饮",
+      "l1": "消费",
+      "l2": "餐饮",
+      "companies": 4,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "信息技术-卫星应用-卫星应用",
+      "l1": "电子通信",
+      "l2": "通信服务（产品、运营）",
+      "companies": 4,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "信息技术-计算机硬件-PC、服务器及硬件",
+      "l1": "电子通信",
+      "l2": "半导体",
+      "companies": 12,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "信息技术-计算机硬件-专用计算机设备",
+      "l1": "电子通信",
+      "l2": "半导体",
+      "companies": 36,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "信息技术-计算机软件-其他软件服务",
+      "l1": "电子通信",
+      "l2": "软件服务",
+      "companies": 139,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "信息技术-计算机软件-基础软件",
+      "l1": "电子通信",
+      "l2": "软件服务",
+      "companies": 7,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "信息技术-计算机软件-行业应用软件",
+      "l1": "电子通信",
+      "l2": "软件服务",
+      "companies": 134,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "信息技术-通信设备-通信传输设备",
+      "l1": "电子通信",
+      "l2": "通信设备",
+      "companies": 54,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "信息技术-通信设备-通信终端设备",
+      "l1": "电子通信",
+      "l2": "通信设备",
+      "companies": 43,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "信息技术-通信设备-通信配套服务",
+      "l1": "电子通信",
+      "l2": "通信服务（产品、运营）",
+      "companies": 35,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "信息技术-通信运营-通信运营",
+      "l1": "电子通信",
+      "l2": "通信服务（产品、运营）",
+      "companies": 9,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "公用事业-水务-水务",
+      "l1": "公用事业",
+      "l2": "水务",
+      "companies": 24,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "公用事业-燃气-燃气",
+      "l1": "公用事业",
+      "l2": "燃气",
+      "companies": 30,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "公用事业-环保-环保",
+      "l1": "公用事业",
+      "l2": "环保工程及服务",
+      "companies": 82,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "公用事业-环保-空气",
+      "l1": "公用事业",
+      "l2": "环保工程及服务",
+      "companies": 1,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "公用事业-电力-其他发电",
+      "l1": "公用事业",
+      "l2": "电力",
+      "companies": 11,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "公用事业-电力-新能源发电",
+      "l1": "公用事业",
+      "l2": "电力",
+      "companies": 27,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "公用事业-电力-水电",
+      "l1": "公用事业",
+      "l2": "电力",
+      "companies": 20,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "公用事业-电力-火电",
+      "l1": "公用事业",
+      "l2": "电力",
+      "companies": 31,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "公用事业-电力-热电",
+      "l1": "公用事业",
+      "l2": "电力",
+      "companies": 12,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "农林牧渔-农业-农业服务",
+      "l1": "农林牧渔",
+      "l2": "农业综合",
+      "companies": 2,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "农林牧渔-农业-农产品加工",
+      "l1": "农林牧渔",
+      "l2": "农产品加工",
+      "companies": 27,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "农林牧渔-农业-种子",
+      "l1": "农林牧渔",
+      "l2": "种植业",
+      "companies": 10,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "农林牧渔-农业-种植业",
+      "l1": "农林牧渔",
+      "l2": "种植业",
+      "companies": 6,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "农林牧渔-林业-木材加工",
+      "l1": "化工",
+      "l2": "轻工制造",
+      "companies": 6,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "农林牧渔-林业-林业种植",
+      "l1": "农林牧渔",
+      "l2": "林业",
+      "companies": 2,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "农林牧渔-渔业-海洋渔业",
+      "l1": "农林牧渔",
+      "l2": "渔业",
+      "companies": 5,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "农林牧渔-渔业-淡水渔业",
+      "l1": "农林牧渔",
+      "l2": "渔业",
+      "companies": 2,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "农林牧渔-畜牧业-养殖",
+      "l1": "农林牧渔",
+      "l2": "畜禽养殖",
+      "companies": 19,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "农林牧渔-畜牧业-动物用药",
+      "l1": "农林牧渔",
+      "l2": "动物保健",
+      "companies": 10,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "农林牧渔-畜牧业-饲料",
+      "l1": "农林牧渔",
+      "l2": "饲料",
+      "companies": 24,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "化石能源-煤炭-焦炭",
+      "l1": "采掘",
+      "l2": "煤炭开采",
+      "companies": 7,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "化石能源-煤炭-煤炭开采洗选",
+      "l1": "采掘",
+      "l2": "煤炭开采",
+      "companies": 28,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "化石能源-石油天然气-油田服务",
+      "l1": "采掘",
+      "l2": "采矿服务",
+      "companies": 12,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "化石能源-石油天然气-石油加工",
+      "l1": "化工",
+      "l2": "石油化工",
+      "companies": 21,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "化石能源-石油天然气-石油天然气开采",
+      "l1": "采掘",
+      "l2": "石油开采",
+      "companies": 12,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "化石能源-石油天然气-石油天然气贸易",
+      "l1": "消费",
+      "l2": "商贸零售",
+      "companies": 9,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "医药生物-中药生产-中药生产",
+      "l1": "医药生物",
+      "l2": "中药",
+      "companies": 70,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "医药生物-保健护理-保健护理产品",
+      "l1": "电子通信",
+      "l2": "通信服务（产品、运营）",
+      "companies": 6,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "医药生物-保健护理-保健护理服务",
+      "l1": "医药生物",
+      "l2": "医疗服务",
+      "companies": 1,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "医药生物-化学制药-化学制剂",
+      "l1": "医药生物",
+      "l2": "化学制药",
+      "companies": 79,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "医药生物-化学制药-化学原料药",
+      "l1": "医药生物",
+      "l2": "化学制药",
+      "companies": 58,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "医药生物-化学制药-化学辅料药",
+      "l1": "医药生物",
+      "l2": "化学制药",
+      "companies": 1,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "医药生物-医疗器械-医疗器械",
+      "l1": "医药生物",
+      "l2": "医疗器械",
+      "companies": 122,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "医药生物-医疗服务-医疗服务",
+      "l1": "医药生物",
+      "l2": "医疗服务",
+      "companies": 31,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "医药生物-医药商业-医药商业",
+      "l1": "医药生物",
+      "l2": "医药商业",
+      "companies": 47,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "医药生物-生物医药-生物医药",
+      "l1": "医药生物",
+      "l2": "生物制品",
+      "companies": 131,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "商贸零售-商业物业经营-一般物业经营",
+      "l1": "消费",
+      "l2": "商贸零售",
+      "companies": 6,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "商贸零售-商业物业经营-专业市场",
+      "l1": "消费",
+      "l2": "商贸零售",
+      "companies": 11,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "商贸零售-贸易-贸易",
+      "l1": "消费",
+      "l2": "商贸零售",
+      "companies": 43,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "商贸零售-零售-百货",
+      "l1": "消费",
+      "l2": "商贸零售",
+      "companies": 39,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "商贸零售-零售-超市",
+      "l1": "消费",
+      "l2": "商贸零售",
+      "companies": 7,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "商贸零售-零售-连锁",
+      "l1": "消费",
+      "l2": "商贸零售",
+      "companies": 8,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "国防与装备-地面装备-地面装备",
+      "l1": "国防军工",
+      "l2": "地面兵装",
+      "companies": 18,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "国防与装备-航空航天装备-航天装备",
+      "l1": "国防军工",
+      "l2": "航天装备",
+      "companies": 17,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "国防与装备-航空航天装备-航空装备",
+      "l1": "国防军工",
+      "l2": "航空装备",
+      "companies": 39,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "国防与装备-船舶与海洋装备-海洋工程装备",
+      "l1": "国防军工",
+      "l2": "船舶制造",
+      "companies": 3,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "国防与装备-船舶与海洋装备-船舶制造",
+      "l1": "国防军工",
+      "l2": "船舶制造",
+      "companies": 9,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "基础化工-化学制品-其他化学制品",
+      "l1": "医药生物",
+      "l2": "医药商业",
+      "companies": 147,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "基础化工-化学制品-印染化学品",
+      "l1": "化工",
+      "l2": "化学原料",
+      "companies": 15,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "基础化工-化学制品-塑料制品",
+      "l1": "化工",
+      "l2": "塑料橡胶",
+      "companies": 69,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "基础化工-化学制品-日用化学品",
+      "l1": "化工",
+      "l2": "轻工制造",
+      "companies": 24,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "基础化工-化学制品-民爆用品",
+      "l1": "化工",
+      "l2": "化学原料",
+      "companies": 11,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "基础化工-化学制品-涂料涂漆",
+      "l1": "化工",
+      "l2": "化学原料",
+      "companies": 17,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "基础化工-化学原料-其他化学原料",
+      "l1": "化工",
+      "l2": "化学原料",
+      "companies": 52,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "基础化工-化学原料-无机盐",
+      "l1": "化工",
+      "l2": "化学原料",
+      "companies": 8,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "基础化工-化学原料-氟化工",
+      "l1": "化工",
+      "l2": "化学原料",
+      "companies": 5,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "基础化工-化学原料-氯碱",
+      "l1": "化工",
+      "l2": "化学原料",
+      "companies": 12,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "基础化工-化学原料-磷化工",
+      "l1": "化工",
+      "l2": "化学原料",
+      "companies": 6,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "基础化工-化学原料-纯碱",
+      "l1": "化工",
+      "l2": "化学原料",
+      "companies": 4,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "基础化工-化学原料-聚氨酯",
+      "l1": "化工",
+      "l2": "化学原料",
+      "companies": 9,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "基础化工-化学新材料-化学新材料",
+      "l1": "化工",
+      "l2": "化学原料",
+      "companies": 31,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "基础化工-化肥农药-农药",
+      "l1": "化工",
+      "l2": "化学原料",
+      "companies": 35,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "基础化工-化肥农药-复合肥",
+      "l1": "化工",
+      "l2": "化学原料",
+      "companies": 10,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "基础化工-化肥农药-氮肥",
+      "l1": "化工",
+      "l2": "化学原料",
+      "companies": 5,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "基础化工-化肥农药-磷肥",
+      "l1": "化工",
+      "l2": "化学原料",
+      "companies": 3,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "基础化工-化肥农药-钾肥",
+      "l1": "化工",
+      "l2": "化学原料",
+      "companies": 5,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "基础化工-合成纤维及树脂-其他纤维",
+      "l1": "化工",
+      "l2": "纺织制造",
+      "companies": 12,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "基础化工-合成纤维及树脂-合成树脂",
+      "l1": "化工",
+      "l2": "化学原料",
+      "companies": 10,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "基础化工-合成纤维及树脂-氨纶",
+      "l1": "化工",
+      "l2": "纺织制造",
+      "companies": 2,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "基础化工-合成纤维及树脂-涤纶",
+      "l1": "化工",
+      "l2": "纺织制造",
+      "companies": 10,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "基础化工-合成纤维及树脂-玻纤",
+      "l1": "化工",
+      "l2": "化学原料",
+      "companies": 8,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "基础化工-合成纤维及树脂-粘胶纤维",
+      "l1": "化工",
+      "l2": "纺织制造",
+      "companies": 4,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "基础化工-合成纤维及树脂-维纶",
+      "l1": "化工",
+      "l2": "纺织制造",
+      "companies": 1,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "基础化工-合成纤维及树脂-锦纶",
+      "l1": "化工",
+      "l2": "纺织制造",
+      "companies": 3,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "基础化工-橡胶制品-其他橡胶制品",
+      "l1": "化工",
+      "l2": "塑料橡胶",
+      "companies": 17,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "基础化工-橡胶制品-轮胎",
+      "l1": "化工",
+      "l2": "塑料橡胶",
+      "companies": 12,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "家电-其他家电-其他家电",
+      "l1": "机电设备",
+      "l2": "消费电子",
+      "companies": 9,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "家电-小家电-小家电",
+      "l1": "机电设备",
+      "l2": "消费电子",
+      "companies": 27,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "家电-照明设备-照明设备",
+      "l1": "机电设备",
+      "l2": "消费电子",
+      "companies": 11,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "家电-白色家电-白色家电",
+      "l1": "机电设备",
+      "l2": "白色家电",
+      "companies": 23,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "家电-视听器材-视听器材",
+      "l1": "机电设备",
+      "l2": "消费电子",
+      "companies": 3,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "建材-其他建材-其他建材",
+      "l1": "化工",
+      "l2": "建材制造",
+      "companies": 21,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "建材-其他建材-管材",
+      "l1": "化工",
+      "l2": "建材制造",
+      "companies": 5,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "建材-水泥-水泥",
+      "l1": "化工",
+      "l2": "建材制造",
+      "companies": 21,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "建材-玻璃-玻璃",
+      "l1": "化工",
+      "l2": "建材制造",
+      "companies": 10,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "建材-耐火材料-耐火材料",
+      "l1": "化工",
+      "l2": "建材制造",
+      "companies": 9,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "建材-陶瓷-陶瓷",
+      "l1": "化工",
+      "l2": "建材制造",
+      "companies": 9,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "建筑-基础建设-其他基础建设",
+      "l1": "化工",
+      "l2": "建材制造",
+      "companies": 5,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "建筑-基础建设-水利建设",
+      "l1": "建筑装饰",
+      "l2": "水利基建",
+      "companies": 4,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "建筑-基础建设-路桥建设",
+      "l1": "建筑装饰",
+      "l2": "交通建设",
+      "companies": 12,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "建筑-基础建设-铁路城轨建设",
+      "l1": "建筑装饰",
+      "l2": "交通建设",
+      "companies": 5,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "建筑-建筑施工-专业工程",
+      "l1": "化工",
+      "l2": "建材制造",
+      "companies": 42,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "建筑-建筑施工-园林工程",
+      "l1": "建筑装饰",
+      "l2": "园林工程",
+      "companies": 14,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "建筑-建筑施工-房屋建筑",
+      "l1": "化工",
+      "l2": "建材制造",
+      "companies": 9,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "建筑-装修装饰-装修装饰",
+      "l1": "建筑装饰",
+      "l2": "装修装饰",
+      "companies": 28,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "建筑-钢结构-钢结构",
+      "l1": "化工",
+      "l2": "建材制造",
+      "companies": 8,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "房地产-房地产开发-园区开发",
+      "l1": "建筑装饰",
+      "l2": "房地产开发",
+      "companies": 4,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "房地产-房地产开发-房地产开发",
+      "l1": "建筑装饰",
+      "l2": "房地产开发",
+      "companies": 92,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "房地产-房地产服务-房地产服务",
+      "l1": "建筑装饰",
+      "l2": "房地产开发",
+      "companies": 16,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "文化传媒-体育-体育服务",
+      "l1": "传媒",
+      "l2": "文化传媒",
+      "companies": 1,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "文化传媒-体育-赛事运营与传播",
+      "l1": "传媒",
+      "l2": "文化传媒",
+      "companies": 1,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "文化传媒-平面媒体-平面媒体",
+      "l1": "传媒",
+      "l2": "文化传媒",
+      "companies": 26,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "文化传媒-广播电视-有线电视",
+      "l1": "传媒",
+      "l2": "文化传媒",
+      "companies": 11,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "文化传媒-广播电视-网络电视",
+      "l1": "传媒",
+      "l2": "文化传媒",
+      "companies": 3,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "文化传媒-影视动漫-动漫",
+      "l1": "传媒",
+      "l2": "文化传媒",
+      "companies": 2,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "文化传媒-影视动漫-影视",
+      "l1": "传媒",
+      "l2": "文化传媒",
+      "companies": 22,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "文化传媒-教育-在线教育",
+      "l1": "公共服务和专业服务",
+      "l2": "学校、教培",
+      "companies": 3,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "文化传媒-教育-幼儿教育",
+      "l1": "公共服务和专业服务",
+      "l2": "学校、教培",
+      "companies": 2,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "文化传媒-教育-成人教育",
+      "l1": "公共服务和专业服务",
+      "l2": "学校、教培",
+      "companies": 3,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "文化传媒-教育-教育信息化服务",
+      "l1": "传媒",
+      "l2": "互联网传媒",
+      "companies": 11,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "文化传媒-营销服务-营销服务",
+      "l1": "传媒",
+      "l2": "运营增长",
+      "companies": 29,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "有色金属-基本金属-铅锌",
+      "l1": "化工",
+      "l2": "冶金炼制",
+      "companies": 13,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "有色金属-基本金属-铜",
+      "l1": "化工",
+      "l2": "冶金炼制",
+      "companies": 19,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "有色金属-基本金属-铝",
+      "l1": "化工",
+      "l2": "冶金炼制",
+      "companies": 29,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "有色金属-基本金属-锡",
+      "l1": "化工",
+      "l2": "冶金炼制",
+      "companies": 2,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "有色金属-稀有金属-其他稀有小金属",
+      "l1": "化工",
+      "l2": "冶金炼制",
+      "companies": 25,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "有色金属-稀有金属-稀土",
+      "l1": "化工",
+      "l2": "冶金炼制",
+      "companies": 5,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "有色金属-稀有金属-钨",
+      "l1": "化工",
+      "l2": "冶金炼制",
+      "companies": 4,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "有色金属-稀有金属-锂",
+      "l1": "化工",
+      "l2": "冶金炼制",
+      "companies": 8,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "有色金属-贵金属-黄金",
+      "l1": "化工",
+      "l2": "冶金炼制",
+      "companies": 15,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "有色金属-金属非金属新材料-其他金属新材料",
+      "l1": "化工",
+      "l2": "化学原料",
+      "companies": 24,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "有色金属-金属非金属新材料-电池材料",
+      "l1": "机电设备",
+      "l2": "新能源（光伏、风电、储能）",
+      "companies": 41,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "有色金属-金属非金属新材料-磁性材料",
+      "l1": "化工",
+      "l2": "化学原料",
+      "companies": 15,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "有色金属-金属非金属新材料-非金属新材料",
+      "l1": "化工",
+      "l2": "化学原料",
+      "companies": 20,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "机械设备-专用设备-其他专用机械",
+      "l1": "机电设备",
+      "l2": "电气自动化设备",
+      "companies": 174,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "机械设备-专用设备-农用机械",
+      "l1": "机电设备",
+      "l2": "电气自动化设备",
+      "companies": 11,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "机械设备-专用设备-印刷包装机械",
+      "l1": "机电设备",
+      "l2": "电气自动化设备",
+      "companies": 8,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "机械设备-专用设备-工程机械",
+      "l1": "机电设备",
+      "l2": "电气自动化设备",
+      "companies": 21,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "机械设备-专用设备-楼宇设备",
+      "l1": "机电设备",
+      "l2": "电气自动化设备",
+      "companies": 12,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "机械设备-专用设备-环保设备",
+      "l1": "机电设备",
+      "l2": "电气自动化设备",
+      "companies": 40,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "机械设备-专用设备-矿山冶金机械",
+      "l1": "机电设备",
+      "l2": "电气自动化设备",
+      "companies": 26,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "机械设备-专用设备-纺织服装机械",
+      "l1": "机电设备",
+      "l2": "电气自动化设备",
+      "companies": 10,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "机械设备-机器人-工业机器人",
+      "l1": "机电设备",
+      "l2": "电气自动化设备",
+      "companies": 14,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "机械设备-机器人-服务机器人",
+      "l1": "机电设备",
+      "l2": "电气自动化设备",
+      "companies": 3,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "机械设备-通用设备-仪器仪表",
+      "l1": "机电设备",
+      "l2": "仪器仪表",
+      "companies": 89,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "机械设备-通用设备-其他通用机械",
+      "l1": "机电设备",
+      "l2": "电气自动化设备",
+      "companies": 124,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "机械设备-通用设备-内燃机",
+      "l1": "机电设备",
+      "l2": "电气自动化设备",
+      "companies": 4,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "机械设备-通用设备-制冷空调设备",
+      "l1": "机电设备",
+      "l2": "电气自动化设备",
+      "companies": 17,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "机械设备-通用设备-基础件",
+      "l1": "机电设备",
+      "l2": "电气自动化设备",
+      "companies": 40,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "机械设备-通用设备-机床设备",
+      "l1": "机电设备",
+      "l2": "电气自动化设备",
+      "companies": 21,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "机械设备-通用设备-起重运输设备",
+      "l1": "机电设备",
+      "l2": "电气自动化设备",
+      "companies": 7,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "机械设备-金属制品-金属制品",
+      "l1": "机电设备",
+      "l2": "电气自动化设备",
+      "companies": 71,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "电子设备-光电子器件-LED",
+      "l1": "电子通信",
+      "l2": "光学光电子",
+      "companies": 25,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "电子设备-光电子器件-光学元件",
+      "l1": "电子通信",
+      "l2": "光学光电子",
+      "companies": 44,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "电子设备-半导体-半导体分立器件",
+      "l1": "电子通信",
+      "l2": "半导体",
+      "companies": 22,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "电子设备-半导体-半导体材料",
+      "l1": "电子通信",
+      "l2": "半导体",
+      "companies": 40,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "电子设备-半导体-集成电路",
+      "l1": "电子通信",
+      "l2": "半导体",
+      "companies": 108,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "电子设备-消费电子设备-消费电子设备",
+      "l1": "机电设备",
+      "l2": "消费电子",
+      "companies": 45,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "电子设备-电子元件-电子元件",
+      "l1": "电子通信",
+      "l2": "半导体",
+      "companies": 115,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "电子设备-电子器件-其他电子器件",
+      "l1": "电子通信",
+      "l2": "半导体",
+      "companies": 47,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "电子设备-电子器件-显示器件",
+      "l1": "电子通信",
+      "l2": "光学光电子",
+      "companies": 36,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "电子设备-电子设备制造-电子设备制造",
+      "l1": "电子通信",
+      "l2": "半导体",
+      "companies": 137,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "电气设备-其他电气设备-其他电气设备",
+      "l1": "机电设备",
+      "l2": "电气自动化设备",
+      "companies": 51,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "电气设备-电机-电机",
+      "l1": "机电设备",
+      "l2": "电气自动化设备",
+      "companies": 26,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "电气设备-电源设备-储能设备",
+      "l1": "机电设备",
+      "l2": "新能源（光伏、风电、储能）",
+      "companies": 45,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "电气设备-电源设备-其他电源设备",
+      "l1": "机电设备",
+      "l2": "电气自动化设备",
+      "companies": 18,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "电气设备-电源设备-太阳能",
+      "l1": "机电设备",
+      "l2": "新能源（光伏、风电、储能）",
+      "companies": 50,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "电气设备-电源设备-综合电力设备商",
+      "l1": "机电设备",
+      "l2": "电气自动化设备",
+      "companies": 5,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "电气设备-电源设备-风能",
+      "l1": "机电设备",
+      "l2": "新能源（光伏、风电、储能）",
+      "companies": 13,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "电气设备-输变电设备-其他输变电设备",
+      "l1": "机电设备",
+      "l2": "电气自动化设备",
+      "companies": 58,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "电气设备-输变电设备-电气仪表",
+      "l1": "机电设备",
+      "l2": "电气自动化设备",
+      "companies": 11,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "电气设备-输变电设备-电气自控设备",
+      "l1": "机电设备",
+      "l2": "电气自动化设备",
+      "companies": 28,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "电气设备-输变电设备-电线电缆",
+      "l1": "机电设备",
+      "l2": "电气自动化设备",
+      "companies": 37,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "纺织服装-服装家纺-家纺",
+      "l1": "化工",
+      "l2": "纺织制造",
+      "companies": 6,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "纺织服装-服装家纺-服装",
+      "l1": "化工",
+      "l2": "纺织制造",
+      "companies": 45,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "纺织服装-服装家纺-服饰辅料",
+      "l1": "化工",
+      "l2": "纺织制造",
+      "companies": 8,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "纺织服装-纺织-丝绸",
+      "l1": "化工",
+      "l2": "纺织制造",
+      "companies": 2,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "纺织服装-纺织-其他纺织",
+      "l1": "化工",
+      "l2": "纺织制造",
+      "companies": 23,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "纺织服装-纺织-印染",
+      "l1": "化工",
+      "l2": "纺织制造",
+      "companies": 3,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "纺织服装-纺织-棉纺",
+      "l1": "化工",
+      "l2": "纺织制造",
+      "companies": 9,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "纺织服装-纺织-毛纺",
+      "l1": "化工",
+      "l2": "纺织制造",
+      "companies": 6,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "综合-综合-综合",
+      "l1": "消费",
+      "l2": "商贸零售",
+      "companies": 12,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "轻工制造-其他轻工-其他轻工",
+      "l1": "机电设备",
+      "l2": "电气自动化设备",
+      "companies": 17,
+      "source": "confirmed"
+    },
+    {
+      "eastmoney": "轻工制造-家具-家具制造",
+      "l1": "化工",
+      "l2": "轻工制造",
+      "companies": 40,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "轻工制造-文娱用品-其他文娱用品",
+      "l1": "化工",
+      "l2": "轻工制造",
+      "companies": 2,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "轻工制造-文娱用品-娱乐用品",
+      "l1": "化工",
+      "l2": "轻工制造",
+      "companies": 13,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "轻工制造-文娱用品-文化用品",
+      "l1": "化工",
+      "l2": "轻工制造",
+      "companies": 4,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "轻工制造-珠宝首饰-珠宝首饰",
+      "l1": "化工",
+      "l2": "轻工制造",
+      "companies": 17,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "轻工制造-造纸印刷-包装印刷",
+      "l1": "化工",
+      "l2": "轻工制造",
+      "companies": 41,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "轻工制造-造纸印刷-造纸",
+      "l1": "化工",
+      "l2": "轻工制造",
+      "companies": 29,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "金融-银行-国有银行",
+      "l1": "金融",
+      "l2": "银行",
+      "companies": 6,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "金融-银行-股份制与城商行",
+      "l1": "金融",
+      "l2": "银行",
+      "companies": 36,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "金融-非银行金融-PE、VC投资",
+      "l1": "金融",
+      "l2": "多元金融",
+      "companies": 1,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "金融-非银行金融-保险",
+      "l1": "金融",
+      "l2": "保险",
+      "companies": 7,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "金融-非银行金融-信托",
+      "l1": "金融",
+      "l2": "多元金融",
+      "companies": 2,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "金融-非银行金融-其他非银行金融",
+      "l1": "金融",
+      "l2": "多元金融",
+      "companies": 22,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "金融-非银行金融-证券",
+      "l1": "金融",
+      "l2": "证券",
+      "companies": 51,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "钢铁-钢铁-普钢",
+      "l1": "化工",
+      "l2": "冶金炼制",
+      "companies": 25,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "钢铁-钢铁-特钢",
+      "l1": "化工",
+      "l2": "冶金炼制",
+      "companies": 13,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "钢铁-铁矿石-铁矿石",
+      "l1": "采掘",
+      "l2": "其他采掘",
+      "companies": 7,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "食品饮料-食品-乳制品",
+      "l1": "化工",
+      "l2": "食品制造",
+      "companies": 17,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "食品饮料-食品-肉制品",
+      "l1": "化工",
+      "l2": "食品制造",
+      "companies": 10,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "食品饮料-食品-调味品",
+      "l1": "化工",
+      "l2": "食品制造",
+      "companies": 17,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "食品饮料-食品-食品综合",
+      "l1": "化工",
+      "l2": "食品制造",
+      "companies": 56,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "食品饮料-饮料-其他酒类",
+      "l1": "化工",
+      "l2": "食品制造",
+      "companies": 3,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "食品饮料-饮料-啤酒",
+      "l1": "化工",
+      "l2": "食品制造",
+      "companies": 8,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "食品饮料-饮料-白酒",
+      "l1": "化工",
+      "l2": "食品制造",
+      "companies": 20,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "食品饮料-饮料-葡萄酒",
+      "l1": "化工",
+      "l2": "食品制造",
+      "companies": 4,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "食品饮料-饮料-软饮料",
+      "l1": "化工",
+      "l2": "食品制造",
+      "companies": 11,
+      "source": "rule"
+    },
+    {
+      "eastmoney": "食品饮料-饮料-黄酒",
+      "l1": "化工",
+      "l2": "食品制造",
+      "companies": 3,
+      "source": "rule"
+    }
+  ]
+}

@@ -23,6 +23,13 @@ export function clearAuth() {
   localStorage.removeItem(USER_KEY);
 }
 
+export function updateLocalUser(patch) {
+  const current = getUser();
+  const updated = { ...current, ...patch };
+  localStorage.setItem(USER_KEY, JSON.stringify(updated));
+  return updated;
+}
+
 export async function api(path, options = {}) {
   const headers = { ...(options.headers || {}) };
   if (!(options.body instanceof FormData)) {
@@ -34,6 +41,7 @@ export async function api(path, options = {}) {
   const res = await fetch(path, { ...options, headers });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
+    if (res.status === 401 && path !== '/api/auth/login') clearAuth();
     const err = new Error(data.error || `请求失败 ${res.status}`);
     err.status = res.status;
     throw err;
