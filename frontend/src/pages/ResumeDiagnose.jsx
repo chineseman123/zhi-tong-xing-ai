@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { api, getToken } from '../api';
+import { api, getToken, getResumeFile } from '../api';
+import { resumeToText } from '../utils/export';
 
 /** 把 **xxx** 渲染成加粗，纯文本安全 */
 function renderInline(text = '') {
@@ -25,30 +26,6 @@ const STATUS_STYLE = {
   未覆盖: { bg: '#fee2e2', color: '#991b1b' },
   不建议硬凑: { bg: '#e5e7eb', color: '#374151' },
 };
-
-/** 把 coach 工作台生成的结构化简历序列化成纯文本，用于诊断 */
-function structuredResumeToText(content) {
-  if (!content) return '';
-  const parts = [];
-  const p = content.profile || {};
-  if (p.name) parts.push(`姓名：${p.name}`);
-  if (p.targetRole) parts.push(`目标岗位：${p.targetRole}`);
-  if (p.school) parts.push(`学校：${p.school}`);
-  if (p.major) parts.push(`专业：${p.major}`);
-  if (p.education) parts.push(`学历：${p.education}`);
-  if (p.city) parts.push(`期望城市：${p.city}`);
-  if (p.skills) parts.push(`技能：${Array.isArray(p.skills) ? p.skills.join('、') : p.skills}`);
-  if (p.summary) parts.push(`自我评价：${p.summary}`);
-  if (parts.length) parts.push('');
-  for (const card of content.cards || []) {
-    if (card.title) parts.push(`【${card.title}】`);
-    if (card.time) parts.push(`时间：${card.time}`);
-    if (card.role) parts.push(`角色：${card.role}`);
-    if (card.body) parts.push(card.body);
-    parts.push('');
-  }
-  return parts.join('\n');
-}
 
 export default function ResumeDiagnosePage() {
   const navigate = useNavigate();
@@ -102,21 +79,16 @@ export default function ResumeDiagnosePage() {
     try {
       if (resume.filename) {
         // 上传的文件 → 下载后再用 parse 接口解析
-        const token = getToken();
-        const res = await fetch(`/uploads/${resume.filename}`, {
-          headers: token ? { Authorization: `Bearer ${token}` } : {},
-        });
-        const blob = await res.blob();
+        const blob = await getResumeFile(resume.id);
         const file = new File([blob], resume.filename, { type: blob.type });
         const fd = new FormData();
         fd.append('file', file);
         const data = await api('/api/resume-diagnose/parse', { method: 'POST', body: fd });
         setResumeText(data.text || '');
-      } else if (resume.content) {
-        // coach 工作台生成的结构化简历 → 序列化成文本
-        setResumeText(structuredResumeToText(resume.content));
       } else {
-        throw new Error('这份简历没有可导入的内容');
+        const { resume: detail } = await api(`/api/resumes/${resume.id}`);
+        if (!detail?.content) throw new Error('这份简历没有可导入的内容');
+        setResumeText(resumeToText(detail.content, { includeContact: false }));
       }
     } catch (err) {
       setError(err.message);
@@ -126,8 +98,8 @@ export default function ResumeDiagnosePage() {
   }
 
   async function handleDiagnose() {
-    if (!jobName.trim() && !jd.trim()) {
-      setError('请填写目标岗位名称和 JD');
+    if (!jd.trim()) {
+      setError('请填写目标岗位描述（JD）');
       return;
     }
     if (!resumeText.trim()) {
@@ -199,16 +171,16 @@ export default function ResumeDiagnosePage() {
             <div className="panel-heading">
               <h2>你的简历</h2>
               <div style={{ display: 'flex', gap: 8 }}>
-                <button type="button" className="ghost" onClick={openLibrary}>
+                <button type="button" className="ghost" disabled={parsing || loading} onClick={openLibrary}>
                   📁 从简历库导入
                 </button>
-                <button type="button" className="ghost" onClick={() => fileRef.current?.click()}>
-                  {parsing ? '解析中…' : '上传 PDF/Word'}
+                <button type="button" className="ghost" disabled={parsing || loading} onClick={() => fileRef.current?.click()}>
+                  {parsing ? '解析中…' : '上传 PDF/DOCX'}
                 </button>
                 <input
                   ref={fileRef}
                   type="file"
-                  accept=".pdf,.docx,.doc,.md,.markdown,.txt"
+                  accept=".pdf,.docx,.md,.markdown,.txt"
                   style={{ display: 'none' }}
                   onChange={handleFile}
                 />
@@ -217,13 +189,13 @@ export default function ResumeDiagnosePage() {
             <div className="form-group">
               <label>简历内容 <span className="muted">· 上传后会自动填入，也可直接粘贴</span></label>
               <textarea
-                value={resumeText}
+                value={resumeText} disabled={parsing || loading}
                 onChange={(e) => setResumeText(e.target.value)}
                 rows={22}
-                placeholder="支持上传 PDF/Word 自动解析，或直接粘贴文本"
+                placeholder="支持上传 PDF/DOCX 自动解析，或直接粘贴文本"
               />
             </div>
-            <button className="primary block" onClick={handleDiagnose} disabled={loading}>
+            <button className="primary block" onClick={handleDiagnose} disabled={loading || parsing}>
               {loading ? '诊断中，大约需要 30-60 秒…' : '开始诊断'}
             </button>
           </section>
@@ -407,7 +379,7 @@ export default function ResumeDiagnosePage() {
                       <span>{new Date(r.updatedAt).toLocaleString()}</span>
                       {r.note && <span>{r.note}</span>}
                       {r.filename && <span>📎 上传文件</span>}
-                      {!r.filename && r.content && <span>✍️ 工作台生成</span>}
+                      {!r.filename && r.hasContent && <span>✍️ 工作台生成</span>}
                     </div>
                   </div>
                 ))}

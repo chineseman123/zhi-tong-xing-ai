@@ -272,18 +272,18 @@ function clean(value, max = 80) {
 export function normalizeCard(raw, existing = {}) {
   if (!raw || typeof raw !== 'object') return null;
   const content = (Array.isArray(raw.content) ? raw.content : String(raw.content || '').split('\n'))
-    .map((line) => clean(String(line).replace(/^[-•·\d.、\s]+/, ''), 200))
-    .filter(Boolean)
-    .slice(0, 8);
-  const title = clean(raw.title, 60);
+    // 只剥离明确的列表标记，保留年份、小数、百分比和负数。
+    .map((line) => String(line).trim().replace(/^(?:[•·]|-\s+|\d{1,2}(?:、|\.\s+))\s*/, ''))
+    .filter(Boolean);
+  const title = String(raw.title ?? '').trim();
   if (!title && !content.length) return null;
   return {
     id: existing.id || uuid(),
     type: CARD_TYPES.includes(raw.type) ? raw.type : existing.type || 'project',
     title: title || '未命名经历',
-    role: clean(raw.role, 40),
-    organization: clean(raw.organization, 60),
-    time: clean(raw.time, 30),
+    role: String(raw.role ?? '').trim(),
+    organization: String(raw.organization ?? '').trim(),
+    time: String(raw.time ?? '').trim(),
     content,
     createdAt: existing.createdAt || new Date().toISOString(),
     updatedAt: new Date().toISOString(),
@@ -330,12 +330,11 @@ function fallbackTurn({ messages, segmentTurns, userText }) {
     .join('。')
     .split(/[。；;！!\n]/)
     .map((s) => s.trim())
-    .filter((s) => s.length >= 6)
-    .slice(0, 6);
+    .filter((s) => s.length >= 6 || /\d/.test(s));
   return {
     action: 'card',
     experienceCard: { type: 'project', title: clean(segment[0], 20) || '未命名经历', content },
-    reply: '当前没有配置大模型，我先把你的原话整理成一张草稿卡片，你可以在「经历卡片」里手动改写。还有其他经历想聊吗？',
+    reply: '当前模型不可用，我先把你的原话整理成一张草稿卡片，你可以在「编辑简历信息」里手动改写。还有其他经历想聊吗？',
   };
 }
 
@@ -369,7 +368,7 @@ export async function coachTurn({ profile = {}, cards = [], messages = [], segme
       ]);
     } catch (err) {
       console.warn('[resumeCoach] LLM turn failed, using scripted question:', err.message);
-      parsed = fallbackTurn({ messages, segmentTurns: Math.min(segmentTurns, FALLBACK_QUESTIONS.length - 1), userText });
+      parsed = fallbackTurn({ messages, segmentTurns, userText });
     }
   }
 

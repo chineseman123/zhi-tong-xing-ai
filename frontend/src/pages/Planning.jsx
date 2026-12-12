@@ -75,7 +75,9 @@ export default function Planning() {
           // 回访换问候：还没开聊的会话，每次打开都生成一句不一样的开场
           if (latest.session.phase === 'ask' && !(latest.session.messages || []).some((m) => m.role === 'user')) {
             api(`/api/planning/sessions/${latest.session.id}/regreet`, { method: 'POST' })
-              .then((d) => { if (d.session) setSession(d.session); })
+              .then((d) => {
+                if (d.session) setSession((current) => current === latest.session ? d.session : current);
+              })
               .catch(() => { /* 保持原问候 */ });
           }
           return;
@@ -319,7 +321,7 @@ export default function Planning() {
 
   async function sendJobChat(previewId) {
     const content = chatInput.trim();
-    if (!content || chatSending) return;
+    if (!content || loading || chatSending) return;
     setChatSending(true);
     setError('');
     try {
@@ -409,10 +411,10 @@ export default function Planning() {
           </p>
         </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          <button className="btn ghost" type="button" onClick={() => { setHistoryOpen((v) => !v); loadSessions(); }}>
+          <button className="btn ghost" type="button" disabled={loading || chatSending} onClick={() => { setHistoryOpen((v) => !v); loadSessions(); }}>
             历史咨询
           </button>
-          <button className="btn ghost" type="button" onClick={restart}>
+          <button className="btn ghost" type="button" disabled={loading || chatSending} onClick={restart}>
             新建对话
           </button>
         </div>
@@ -742,7 +744,7 @@ export default function Planning() {
             </div>
           )}
 
-          {session.phase !== 'gate' && session.phase !== 'confirm_profile' && !historyOpen && (
+          {(session.phase === 'ask' || session.phase === 'report') && !historyOpen && (
             <div className="consult-dock">
               <textarea
                 ref={inputRef}
@@ -813,7 +815,7 @@ export default function Planning() {
             </div>
 
             {!dialogPreview.intro && (
-              <button className="btn secondary" type="button" disabled={loading} onClick={() => showIntro(dialogPreview)}>
+              <button className="btn secondary" type="button" disabled={loading || chatSending} onClick={() => showIntro(dialogPreview)}>
                 先让顾问讲讲这个方向
               </button>
             )}
@@ -844,7 +846,7 @@ export default function Planning() {
                   }
                 }}
               />
-              <button className="btn" type="button" disabled={chatSending || !chatInput.trim()} onClick={() => sendJobChat(dialogPreview.id)}>
+              <button className="btn" type="button" disabled={loading || chatSending || !chatInput.trim()} onClick={() => sendJobChat(dialogPreview.id)}>
                 发送
               </button>
             </div>

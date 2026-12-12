@@ -48,3 +48,12 @@ export async function api(path, options = {}) {
   }
   return data;
 }
+
+export async function getResumeFile(id) {
+  const res = await fetch(`/api/resumes/${encodeURIComponent(id)}/file`, {
+    headers: { Authorization: `Bearer ${getToken()}` },
+  });
+  if (res.status === 401) clearAuth();
+  if (!res.ok) throw new Error(res.status === 401 ? '请重新登录' : '简历文件读取失败，请确认文件仍然存在');
+  return res.blob();
+}

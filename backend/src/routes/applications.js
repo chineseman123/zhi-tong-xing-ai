@@ -83,7 +83,7 @@ function validateApplicationInput(req, current = null) {
   if (!STATUS_KEYS.has(status)) return '投递状态不合法';
   const round = req.body.interviewRound ?? current?.interview_round ?? '';
   if (round && !INTERVIEW_ROUNDS.includes(round)) return '面试轮次不合法';
-  const resumeId = req.body.resumeId ?? current?.resume_id ?? null;
+  const resumeId = req.body.resumeId;
   if (resumeId) {
     const resume = db.find('resumes', (row) => row.id === resumeId && row.user_id === req.user.id);
     if (!resume) return '关联简历不存在';
@@ -155,7 +155,7 @@ function enrich(row) {
     city: row.city,
     applyDate: row.apply_date,
     link: row.link,
-    resumeId: row.resume_id,
+    resumeId: resume?.id || null,
     resumeName: resume?.name || null,
     status: row.status,
     statusLabel: STATUS[row.status] || row.status,
@@ -210,11 +210,10 @@ router.get('/stats', (req, res) => {
     offer: offers,
   };
 
-  const days = [...Array(7)].map((_, i) => {
-    const d = new Date();
-    d.setDate(d.getDate() - (6 - i));
-    return d.toISOString().slice(0, 10);
-  });
+  const beijingTime = Date.now() + 8 * 3600000;
+  const days = Array.from({ length: 7 }, (_, i) =>
+    new Date(beijingTime - (6 - i) * 86400000).toISOString().slice(0, 10),
+  );
   const trend = days.map((day) => ({
     date: day,
     count: apps.filter((a) => (a.apply_date || '').slice(0, 10) === day).length,
@@ -229,7 +228,7 @@ router.get('/stats', (req, res) => {
     .map(([name, count]) => ({ name, count }))
     .sort((a, b) => b.count - a.count);
 
-  const today = new Date().toISOString().slice(0, 10);
+  const today = days[6];
   const weekCount = trend.reduce((s, x) => s + x.count, 0);
   const todayCount = trend.find((t) => t.date === today)?.count || 0;
 
@@ -294,7 +293,7 @@ router.patch('/:id', (req, res) => {
     city: req.body.city ?? row.city,
     apply_date: req.body.applyDate ?? row.apply_date,
     link: req.body.link ?? row.link,
-    resume_id: req.body.resumeId ?? row.resume_id,
+    resume_id: req.body.resumeId === undefined ? row.resume_id : req.body.resumeId || null,
     note: req.body.note ?? row.note,
     status: deriveStatus(progress),
     stage_exam: progress.stageExam,
@@ -311,9 +310,11 @@ router.patch('/:id', (req, res) => {
 router.delete('/:id', (req, res) => {
   const row = db.find('applications', (a) => a.id === req.params.id && a.user_id === req.user.id);
   if (!row) return res.status(404).json({ error: '记录不存在' });
-  db.remove('exams', (e) => e.application_id === row.id);
-  db.remove('interviews', (i) => i.application_id === row.id);
-  db.remove('applications', (a) => a.id === row.id);
+  db.transaction(() => {
+    db.remove('exams', (e) => e.application_id === row.id);
+    db.remove('interviews', (i) => i.application_id === row.id);
+    db.remove('applications', (a) => a.id === row.id);
+  });
   res.json({ ok: true });
 });
 
@@ -329,11 +330,13 @@ router.post('/:id/exams', (req, res) => {
     note: req.body.note || '',
     created_at: now(),
   };
-  db.insert('exams', exam);
-  if (req.body.result === 'fail') {
-    db.update('applications', (a) => a.id === row.id, { final_status: 'rejected' });
-  }
-  bumpStatus(row.id);
+  db.transaction(() => {
+    db.insert('exams', exam);
+    if (req.body.result === 'fail') {
+      db.update('applications', (a) => a.id === row.id, { final_status: 'rejected' });
+    }
+    bumpStatus(row.id);
+  });
   res.json({
     exam: { id: exam.id, examTime: exam.exam_time, result: exam.result, note: exam.note, createdAt: exam.created_at },
     application: enrich(db.find('applications', (a) => a.id === row.id)),
@@ -353,11 +356,13 @@ router.post('/:id/interviews', (req, res) => {
     note: req.body.note || '',
     created_at: now(),
   };
-  db.insert('interviews', interview);
-  if (req.body.result === 'fail') {
-    db.update('applications', (a) => a.id === row.id, { final_status: 'rejected' });
-  }
-  bumpStatus(row.id);
+  db.transaction(() => {
+    db.insert('interviews', interview);
+    if (req.body.result === 'fail') {
+      db.update('applications', (a) => a.id === row.id, { final_status: 'rejected' });
+    }
+    bumpStatus(row.id);
+  });
   res.json({
     interview: {
       id: interview.id,

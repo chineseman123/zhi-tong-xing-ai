@@ -1,8 +1,10 @@
+import { asyncRoute } from '../middleware/asyncRoute.js';
 import { Router } from 'express';
 import { v4 as uuid } from 'uuid';
 import multer from 'multer';
 import path from 'path';
 import fs from 'fs';
+import { isDeepStrictEqual } from 'node:util';
 import { fileURLToPath } from 'url';
 import db from '../db.js';
 import { authRequired } from '../middleware/auth.js';
@@ -57,15 +59,20 @@ const PROFILE_FIELDS = {
 };
 
 function cleanStr(value, max = 80) {
-  return String(value ?? '').trim().slice(0, max);
+  const text = String(value ?? '').trim();
+  if (text.length > max) {
+    throw Object.assign(new Error(`「${text.slice(0, 10)}…」超过 ${max} 字，未保存，请缩短后重试`), { status: 400 });
+  }
+  return text;
 }
 
 /** 教育背景列表：支持本/硕/博多段 */
 function normalizeEducations(input) {
   if (input === undefined) return undefined;
-  if (!Array.isArray(input)) return [];
+  if (!Array.isArray(input) || input.length > 6) {
+    throw Object.assign(new Error('请检查教育经历，最多支持 6 段，未保存'), { status: 400 });
+  }
   return input
-    .slice(0, 6)
     .map((e) => ({
       school: cleanStr(e?.school, 60),
       major: cleanStr(e?.major, 60),
@@ -76,14 +83,20 @@ function normalizeEducations(input) {
       courses: cleanStr(e?.courses, 300),
       honors: cleanStr(e?.honors, 300),
     }))
-    .filter((e) => e.school || e.major || e.degree);
+    .filter((e) => {
+      if (e.school || e.major || e.degree) return true;
+      if (Object.values(e).some(Boolean)) {
+        throw Object.assign(new Error('请补充教育经历的学校、专业或学历，未保存'), { status: 400 });
+      }
+      return false;
+    });
 }
 
 function normalizeProfile(input = {}, base = {}) {
   const next = { ...base };
   for (const [key, max] of Object.entries(PROFILE_FIELDS)) {
     if (input[key] === undefined) continue;
-    next[key] = String(input[key] ?? '').trim().slice(0, max);
+    next[key] = cleanStr(input[key], max);
   }
   const educations = normalizeEducations(input.educations);
   if (educations !== undefined) next.educations = educations;
@@ -92,13 +105,20 @@ function normalizeProfile(input = {}, base = {}) {
 
 function defaultProfile(userId) {
   const user = db.find('users', (u) => u.id === userId) || {};
-  return normalizeProfile({
+  return {
     name: user.name || '',
     email: user.email || '',
     city: user.city || '',
     major: user.major || '',
     degree: user.education || '',
-  });
+    stage: normalizeStage(user.stage),
+  };
+}
+
+function normalizeStage(stage) {
+  if (['工作后社招', '社招', '已工作', 'experienced'].includes(stage)) return 'experienced';
+  if (['在校生校招', '应届', '校招', 'campus'].includes(stage)) return 'campus';
+  return '';
 }
 
 /** 职业咨询里推荐过、或用户标记“想了解”的方向，用于一键带入目标岗位 */
@@ -122,10 +142,15 @@ function suggestedTargets(userId) {
   return out.slice(0, 6);
 }
 
+function workspaceProfile(row) {
+  const stage = normalizeStage(row.profile?.stage) || normalizeStage(db.find('users', (u) => u.id === row.user_id)?.stage);
+  return { ...row.profile, stage };
+}
+
 function serializeWorkspace(row) {
   return {
     id: row.id,
-    profile: row.profile || {},
+    profile: workspaceProfile(row),
     messages: row.messages || [],
     cards: row.cards || [],
     segmentTurns: row.segmentTurns || 0,
@@ -184,17 +209,22 @@ router.post('/upload', upload.single('file'), (req, res) => {
   const id = uuid();
   const ts = now();
   const name = req.body.name || req.file.originalname.replace(/\.[^.]+$/, '');
-  db.insert('resumes', {
-    id,
-    user_id: req.user.id,
-    name,
-    format: ext === 'markdown' ? 'md' : ext,
-    filename: req.file.filename,
-    note: req.body.note || '',
-    content: null,
-    created_at: ts,
-    updated_at: ts,
-  });
+  try {
+    db.insert('resumes', {
+      id,
+      user_id: req.user.id,
+      name,
+      format: ext === 'markdown' ? 'md' : ext,
+      filename: req.file.filename,
+      note: req.body.note || '',
+      content: null,
+      created_at: ts,
+      updated_at: ts,
+    });
+  } catch (err) {
+    fs.rmSync(req.file.path, { force: true });
+    throw err;
+  }
   res.json({ id, name, format: ext, filename: req.file.filename });
 });
 
@@ -219,21 +249,25 @@ router.post('/coach', (req, res) => {
 router.put('/coach/:id/profile', (req, res) => {
   const row = findWorkspace(req);
   if (!row) return res.status(404).json({ error: '简历工作台不存在' });
+  if (req.body?.updatedAt && req.body.updatedAt !== row.updated_at) {
+    return res.status(409).json({ error: '简历已更新，请重新打开后再试' });
+  }
   const profile = normalizeProfile(req.body || {}, row.profile || {});
   const updated = db.update('resume_workspaces', (w) => w.id === row.id, { profile, updated_at: now() });
   res.json({ workspace: serializeWorkspace(updated) });
 });
 
-router.post('/coach/:id/message', async (req, res) => {
+router.post('/coach/:id/message', asyncRoute(async (req, res) => {
   const row = findWorkspace(req);
   if (!row) return res.status(404).json({ error: '简历工作台不存在' });
-  const content = String(req.body?.content || '').trim().slice(0, 3000);
+  const content = String(req.body?.content || '').trim();
   if (!content) return res.status(400).json({ error: '消息不能为空' });
+  if (content.length > 3000) return res.status(400).json({ error: '每条消息最多 3000 字，请分段发送' });
 
   const messages = [...(row.messages || []), { role: 'user', content }];
   const cards = [...(row.cards || [])];
   const turn = await coachTurn({
-    profile: row.profile || {},
+    profile: workspaceProfile(row),
     cards,
     messages,
     segmentTurns: row.segmentTurns || 0,
@@ -248,14 +282,14 @@ router.post('/coach/:id/message', async (req, res) => {
   }
   messages.push({ role: 'assistant', content: turn.reply, ...(newCardId ? { cardId: newCardId } : {}) });
 
-  const updated = db.update('resume_workspaces', (w) => w.id === row.id, {
+  const updated = db.updateCurrent('resume_workspaces', row, {
     messages,
     cards,
     segmentTurns: turn.segmentTurns,
     updated_at: now(),
   });
   res.json({ workspace: serializeWorkspace(updated), newCardId, done: turn.done });
-});
+}));
 
 router.put('/coach/:id/cards/:cardId', (req, res) => {
   const row = findWorkspace(req);
@@ -293,14 +327,25 @@ router.put('/coach/:id/cards-order', (req, res) => {
 router.put('/coach/:id/cards-all', (req, res) => {
   const row = findWorkspace(req);
   if (!row) return res.status(404).json({ error: '简历工作台不存在' });
-  const list = Array.isArray(req.body?.cards) ? req.body.cards : [];
+  if (!Array.isArray(req.body?.cards)) return res.status(400).json({ error: '经历数据不完整，未保存' });
+  const list = req.body.cards;
+  if (list.length > 30) return res.status(400).json({ error: '最多支持 30 段经历，未保存' });
+  if (req.body.updatedAt && req.body.updatedAt !== row.updated_at) {
+    return res.status(409).json({ error: '简历已更新，请先保留当前修改，重新打开后再试' });
+  }
   const existing = new Map((row.cards || []).map((c) => [c.id, c]));
   const cards = [];
-  for (const raw of list.slice(0, 30)) {
-    const card = normalizeCard(raw, (raw?.id && existing.get(raw.id)) || {});
-    if (card) cards.push(card);
+  for (const raw of list) {
+    const previous = existing.get(raw?.id);
+    const card = normalizeCard(raw, previous || {});
+    if (!card) return res.status(400).json({ error: '请填写经历名称或内容，或删除空白经历' });
+    if (previous && isDeepStrictEqual(previous, { ...card, updatedAt: previous.updatedAt })) {
+      card.updatedAt = previous.updatedAt;
+    }
+    cards.push(card);
   }
-  const updated = db.update('resume_workspaces', (w) => w.id === row.id, { cards, updated_at: now() });
+  const profile = normalizeProfile(req.body.profile || {}, row.profile || {});
+  const updated = db.updateCurrent('resume_workspaces', row, { profile, cards, updated_at: now() });
   res.json({ workspace: serializeWorkspace(updated) });
 });
 
@@ -309,29 +354,34 @@ router.post('/coach/:id/save', (req, res) => {
   if (!row) return res.status(404).json({ error: '简历工作台不存在' });
   if (!(row.cards || []).length) return res.status(400).json({ error: '还没有经历卡片，先聊一段经历吧' });
   const ts = now();
-  const content = { kind: 'coach-v1', profile: row.profile || {}, cards: row.cards || [] };
+  const content = { kind: 'coach-v1', profile: workspaceProfile(row), cards: row.cards || [] };
   const existing = row.savedResumeId
     ? db.find('resumes', (r) => r.id === row.savedResumeId && r.user_id === req.user.id)
     : null;
-  let resumeId = existing?.id;
-  if (existing) {
-    db.update('resumes', (r) => r.id === existing.id, { content, name: resumeTitle(row.profile || {}), updated_at: ts });
-  } else {
-    resumeId = uuid();
-    db.insert('resumes', {
-      id: resumeId,
-      user_id: req.user.id,
-      name: resumeTitle(row.profile || {}),
-      format: 'json',
-      filename: null,
-      note: 'AI 简历教练生成',
-      content,
-      created_at: ts,
-      updated_at: ts,
-    });
-  }
-  const updated = db.update('resume_workspaces', (w) => w.id === row.id, { savedResumeId: resumeId, updated_at: ts });
-  res.json({ workspace: serializeWorkspace(updated), resumeId });
+  // 关联过投递的简历保留原版。未变更的重复保存不创建副本。
+  const keepOriginal = Boolean(existing && !isDeepStrictEqual(existing.content, content) &&
+    db.find('applications', (a) => a.resume_id === existing.id && a.user_id === req.user.id));
+  const resumeId = existing && !keepOriginal ? existing.id : uuid();
+  const updated = db.transaction(() => {
+    const fields = { content, name: resumeTitle(content.profile), updated_at: ts };
+    if (existing && !keepOriginal) {
+      db.update('resumes', (r) => r.id === existing.id, fields);
+    } else {
+      db.insert('resumes', {
+        ...fields, id: resumeId, user_id: req.user.id, format: 'json', filename: null,
+        note: 'AI 简历教练生成', created_at: ts,
+      });
+    }
+    return db.updateCurrent('resume_workspaces', row, { savedResumeId: resumeId, updated_at: ts });
+  });
+  res.json({ workspace: serializeWorkspace(updated), resumeId, keepOriginal });
+});
+
+router.get('/:id/file', (req, res) => {
+  const row = db.find('resumes', (r) => r.id === req.params.id && r.user_id === req.user.id);
+  if (!row?.filename) return res.status(404).json({ error: '简历文件不存在' });
+  res.set('Cache-Control', 'private, no-store');
+  res.download(path.join(uploadDir, path.basename(row.filename)), row.filename);
 });
 
 router.get('/:id', (req, res) => {
@@ -347,7 +397,7 @@ router.get('/:id', (req, res) => {
       content: row.content || null,
       createdAt: row.created_at,
       updatedAt: row.updated_at,
-      previewUrl: row.filename ? `/uploads/${row.filename}` : null,
+      previewUrl: row.filename ? `/api/resumes/${row.id}/file` : null,
     },
   });
 });
@@ -364,11 +414,23 @@ router.patch('/:id', (req, res) => {
 router.delete('/:id', (req, res) => {
   const row = db.find('resumes', (r) => r.id === req.params.id && r.user_id === req.user.id);
   if (!row) return res.status(404).json({ error: '简历不存在' });
+  db.transaction(() => {
+    for (const app of db.filter('applications', (a) => a.resume_id === row.id && a.user_id === req.user.id)) {
+      db.update('applications', (a) => a.id === app.id, { resume_id: null });
+    }
+    for (const ws of db.filter('resume_workspaces', (w) => w.savedResumeId === row.id && w.user_id === req.user.id)) {
+      db.update('resume_workspaces', (w) => w.id === ws.id, { savedResumeId: null });
+    }
+    db.remove('resumes', (r) => r.id === row.id);
+  });
   if (row.filename) {
-    const fp = path.join(uploadDir, row.filename);
-    if (fs.existsSync(fp)) fs.unlinkSync(fp);
+    try {
+      fs.rmSync(path.join(uploadDir, path.basename(row.filename)), { force: true });
+    } catch (error) {
+      console.error('简历记录已删除，原文件清理失败', error);
+      return res.json({ ok: true, warning: '记录已移除，服务器原文件清理失败，请联系管理员处理' });
+    }
   }
-  db.remove('resumes', (r) => r.id === row.id);
   res.json({ ok: true });
 });
 

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { api, getToken, getUser, updateLocalUser } from '../api';
+import { api, getToken, getUser, getResumeFile, updateLocalUser } from '../api';
 import { downloadJson, downloadText, exportFilename, printSection, resumeToText } from '../utils/export';
 import ResumeDoc from '../components/resume/ResumeDoc';
 import ProfileForm from '../components/resume/ProfileForm';
@@ -43,7 +43,10 @@ export default function ResumePage() {
     let existingWs = null;
     try {
       existingWs = await api('/api/resumes/coach/current');
-    } catch (_) {}
+    } catch (err) {
+      setError(err.message);
+      return;
+    }
 
     // 优先用 workspace 里的 stage，其次用注册时的 user.stage
     const profileStage = existingWs?.workspace?.profile?.stage || getUser()?.stage || '';
@@ -106,7 +109,7 @@ export default function ResumePage() {
 
   async function send(textArg) {
     const content = (textArg ?? input).trim();
-    if (!content || !workspace || sending) return;
+    if (!content || !workspace || sending || busy) return;
     setInput('');
     setSending(true);
     setError('');
@@ -143,7 +146,10 @@ export default function ResumePage() {
 
   function saveProfile(profile) {
     return run(async () => {
-      const data = await api(`/api/resumes/coach/${workspace.id}/profile`, { method: 'PUT', body: JSON.stringify(profile) });
+      const data = await api(`/api/resumes/coach/${workspace.id}/profile`, {
+        method: 'PUT',
+        body: JSON.stringify({ targetRole: profile.targetRole, jobDescription: profile.jobDescription, updatedAt: workspace.updatedAt }),
+      });
       setWorkspace(data.workspace);
     });
   }
@@ -151,8 +157,9 @@ export default function ResumePage() {
   /** 编辑简历信息弹窗：一次保存 profile（含多段教育）+ 全部经历卡片 */
   function saveResumeInfo({ profile, cards }) {
     return run(async () => {
-      await api(`/api/resumes/coach/${workspace.id}/profile`, { method: 'PUT', body: JSON.stringify(profile) });
-      const data = await api(`/api/resumes/coach/${workspace.id}/cards-all`, { method: 'PUT', body: JSON.stringify({ cards }) });
+      const data = await api(`/api/resumes/coach/${workspace.id}/cards-all`, {
+        method: 'PUT', body: JSON.stringify({ profile, cards, updatedAt: workspace.updatedAt }),
+      });
       setWorkspace(data.workspace);
     });
   }
@@ -188,7 +195,7 @@ export default function ResumePage() {
       const data = await api(`/api/resumes/coach/${workspace.id}/save`, { method: 'POST', body: JSON.stringify({}) });
       setWorkspace(data.workspace);
       await loadResumes();
-      setNotice('已保存到简历库，可以在投递管理里关联这份简历。');
+      setNotice(data.keepOriginal ? '已另存新版。之前投递的简历保持不变。' : '已保存到简历库，可以在投递管理里关联这份简历。');
       window.setTimeout(() => setNotice(''), 4000);
     });
   }
@@ -216,7 +223,8 @@ export default function ResumePage() {
   function removeResume(id) {
     if (!confirm('确认删除这份简历？')) return;
     run(async () => {
-      await api(`/api/resumes/${id}`, { method: 'DELETE' });
+      const result = await api(`/api/resumes/${id}`, { method: 'DELETE' });
+      if (result.warning) setError(result.warning);
       if (viewing?.id === id) setViewing(null);
       await loadResumes();
     });
@@ -226,6 +234,17 @@ export default function ResumePage() {
     run(async () => {
       const data = await api(`/api/resumes/${id}`);
       setViewing({ id, content: data.resume?.content || null });
+    });
+  }
+
+  function downloadResume(resume) {
+    return run(async () => {
+      const url = URL.createObjectURL(await getResumeFile(resume.id));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = exportFilename('简历', resume.name, resume.format);
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 60000);
     });
   }
 
@@ -306,7 +325,7 @@ export default function ResumePage() {
                   {workspace.profile.targetRole ? (
                     <>目标岗位：<strong>{workspace.profile.targetRole}</strong></>
                   ) : (
-                    <>还没设目标岗位，<button type="button" className="link-btn" onClick={() => setShowTargetEdit(true)}>去设置</button>后追问会更有针对性</>
+                    <>还没设目标岗位，<button type="button" disabled={sending || busy} className="link-btn" onClick={() => setShowTargetEdit(true)}>去设置</button>后追问会更有针对性</>
                   )}
                   {cards.length > 0 && ` ｜ 已整理 ${cards.length} 段经历`}
                 </p>
@@ -365,7 +384,7 @@ export default function ResumePage() {
                   }
                 }}
               />
-              <button className="btn" type="button" disabled={sending || !input.trim()} onClick={() => send()}>
+              <button className="btn" type="button" disabled={busy || sending || !input.trim()} onClick={() => send()}>
                 发送
               </button>
             </div>
@@ -380,8 +399,8 @@ export default function ResumePage() {
                 <span className="muted">{cards.length > 0 ? `${cards.length} 段经历 · AI 自动更新` : '和教练聊经历，简历会自动更新'}</span>
               </div>
               <div className="preview-top-right">
-                <button type="button" className="ghost" onClick={() => setShowProfileEdit(true)}>✏️ 编辑简历信息</button>
-                <button className="secondary" type="button" disabled={busy} onClick={saveToLibrary}>
+                <button type="button" className="ghost" disabled={busy || sending} onClick={() => setShowProfileEdit(true)}>✏️ 编辑简历信息</button>
+                <button className="secondary" type="button" disabled={busy || sending} onClick={saveToLibrary}>
                   {workspace.savedResumeId ? '更新简历库' : '保存到简历库'}
                 </button>
                 <button className="ghost" type="button" onClick={() => printSection('resume')}>🖨 打印</button>
@@ -432,9 +451,9 @@ export default function ResumePage() {
                         </button>
                       )}
                       {r.filename && (
-                        <a className="btn ghost" href={`/uploads/${r.filename}`} target="_blank" rel="noreferrer">
-                          下载/打开
-                        </a>
+                        <button type="button" className="btn ghost" onClick={() => downloadResume(r)} disabled={busy}>
+                          下载
+                        </button>
                       )}
                       <button className="btn secondary" type="button" onClick={() => removeResume(r.id)}>
                         删除
@@ -514,6 +533,7 @@ export default function ResumePage() {
       <div className="profile-edit-overlay" onClick={() => setShowTargetEdit(false)}>
         <div className="profile-edit-panel" onClick={(e) => e.stopPropagation()}>
           <h3 style={{ margin: '0 0 8px 0' }}>设置目标岗位</h3>
+          {error && <p className="notice error">{error}</p>}
           <p className="muted" style={{ margin: '0 0 16px 0', fontSize: '.85rem' }}>
             填了目标岗位和 JD，教练会围绕它追问和措辞。不填也能聊，适合海投。
           </p>
@@ -537,6 +557,7 @@ export default function ResumePage() {
       <div className="profile-edit-overlay" onClick={() => setShowProfileEdit(false)}>
         <div className="profile-edit-panel" onClick={(e) => e.stopPropagation()}>
           <h3 style={{ margin: '0 0 12px 0' }}>编辑简历信息</h3>
+          {error && <p className="notice error">{error}</p>}
           <ResumeInfoEditor
             key={'full-' + workspace.id + (workspace.updatedAt || '')}
             profile={workspace.profile}

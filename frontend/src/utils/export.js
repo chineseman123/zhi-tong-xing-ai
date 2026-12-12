@@ -1,4 +1,4 @@
-import { cardMeta, contactLine, educationLine, groupCards, skillLines } from './resume';
+import { cardMeta, contactLine, educationLine, groupCards, skillLines } from './resume.js';
 
 function safeName(value, fallback) {
   const cleaned = String(value || fallback)
@@ -34,19 +34,21 @@ export function downloadCsv(rows, filename) {
   downloadText(toCsv(rows), filename, 'text/csv;charset=utf-8');
 }
 
-function coachResumeToText({ profile = {}, cards = [] }) {
+function coachResumeToText({ profile = {}, cards = [] }, { includeContact = true } = {}) {
   const lines = [profile.name || '求职者'];
-  const contact = contactLine(profile);
+  const contact = includeContact ? contactLine(profile) : profile.city;
   if (contact) lines.push(contact);
   if (profile.targetRole) lines.push(`求职意向：${profile.targetRole}`);
-  const edu = educationLine(profile);
-  if (edu || profile.gpa || profile.courses || profile.honors) {
-    lines.push('', '教育背景');
-    if (edu) lines.push(edu);
-    if (profile.gpa) lines.push(`成绩：${profile.gpa}`);
-    if (profile.courses) lines.push(`相关课程：${profile.courses}`);
-    if (profile.honors) lines.push(`荣誉奖项：${profile.honors}`);
+  const schools = profile.educations?.length ? profile.educations : [profile];
+  const education = [];
+  for (const school of schools) {
+    const edu = educationLine({ ...school, eduStart: school.start ?? school.eduStart, eduEnd: school.end ?? school.eduEnd });
+    if (edu) education.push(edu);
+    if (school.gpa) education.push(`成绩：${school.gpa}`);
+    if (school.courses) education.push(`相关课程：${school.courses}`);
+    if (school.honors) education.push(`荣誉奖项：${school.honors}`);
   }
+  if (education.length) lines.push('', '教育背景', ...education);
   for (const group of groupCards(cards)) {
     lines.push('', group.label);
     for (const card of group.cards) {
@@ -59,8 +61,8 @@ function coachResumeToText({ profile = {}, cards = [] }) {
   return lines.join('\n');
 }
 
-export function resumeToText(resume) {
-  if (resume?.kind === 'coach-v1') return coachResumeToText(resume);
+export function resumeToText(resume, options) {
+  if (resume?.kind === 'coach-v1') return coachResumeToText(resume, options);
   const lines = [resume.name || '求职者'];
   if (resume.targetRole) lines.push(`求职目标：${resume.targetRole}`);
   if (resume.summary) lines.push('', '个人概述', resume.summary);

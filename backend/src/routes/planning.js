@@ -1,3 +1,4 @@
+import { asyncRoute } from '../middleware/asyncRoute.js';
 import { Router } from 'express';
 import { v4 as uuid } from 'uuid';
 import db from '../db.js';
@@ -97,7 +98,7 @@ router.get('/questions', (_req, res) => {
   res.json({ questions: CAREER_QUESTIONS });
 });
 
-router.post('/sessions', async (req, res) => {
+router.post('/sessions', asyncRoute(async (req, res) => {
   const profile = userBaseProfile(req, req.body.profile || {});
   const id = uuid();
   const ts = now();
@@ -126,7 +127,7 @@ router.post('/sessions', async (req, res) => {
   };
   db.insert('planning_sessions', row);
   res.json({ session: serialize(row) });
-});
+}));
 
 router.get('/sessions/latest', (req, res) => {
   const rows = db
@@ -171,50 +172,55 @@ router.delete('/sessions/:id', (req, res) => {
 });
 
 // 回访换问候：会话还没被用户回复过时，重新生成一句基于历史咨询的开场
-router.post('/sessions/:id/regreet', async (req, res) => {
+router.post('/sessions/:id/regreet', asyncRoute(async (req, res) => {
   const row = db.find('planning_sessions', (s) => s.id === req.params.id && s.user_id === req.user.id);
   if (!row) return res.status(404).json({ error: '会话不存在' });
   if (row.phase !== 'ask' || (row.messages || []).some((m) => m.role === 'user')) {
     return res.json({ session: serialize(row) });
   }
   const messages = await openingMessages(row.profile, historyDigest(req.user.id, row.id));
-  const updated = db.update('planning_sessions', (s) => s.id === row.id, { messages });
+  const latest = db.find('planning_sessions', (s) => s.id === row.id);
+  if (!latest) return res.status(404).json({ error: '会话不存在' });
+  if (latest !== row) return res.json({ session: serialize(latest) });
+  const updated = db.updateCurrent('planning_sessions', row, { messages });
   res.json({ session: serialize(updated) });
-});
+}));
 
-router.patch('/sessions/:id/gate', async (req, res) => {
+router.patch('/sessions/:id/gate', asyncRoute(async (req, res) => {
   const row = db.find('planning_sessions', (s) => s.id === req.params.id && s.user_id === req.user.id);
   if (!row) return res.status(404).json({ error: '会话不存在' });
   const profile = { ...(row.profile || {}), ...(req.body || {}) };
   if (!profile.education || !profile.major) {
     return res.status(400).json({ error: '请至少填写学历和专业' });
   }
-  db.update('users', (u) => u.id === req.user.id, {
-    education: profile.education,
-    major: profile.major,
-    city: profile.city || '',
-    stage: profile.stage || '',
-    name: profile.name || row.profile?.name,
-  });
   const messages = await openingMessages(profile);
   const careerState = emptyCareerState(profile);
   careerState.phase = 'explore';
-  const updated = db.update('planning_sessions', (s) => s.id === row.id, {
-    profile,
-    phase: 'ask',
-    messages,
-    careerState,
-    answers: {},
-    profileCard: null,
-    previews: [],
-    report: null,
-    quickOptions: null,
-    updated_at: now(),
+  const updated = db.transaction(() => {
+    db.update('users', (u) => u.id === req.user.id, {
+      education: profile.education,
+      major: profile.major,
+      city: profile.city || '',
+      stage: profile.stage || '',
+      name: profile.name || row.profile?.name,
+    });
+    return db.updateCurrent('planning_sessions', row, {
+      profile,
+      phase: 'ask',
+      messages,
+      careerState,
+      answers: {},
+      profileCard: null,
+      previews: [],
+      report: null,
+      quickOptions: null,
+      updated_at: now(),
+    });
   });
   res.json({ session: serialize(updated) });
-});
+}));
 
-router.post('/sessions/:id/message', async (req, res) => {
+router.post('/sessions/:id/message', asyncRoute(async (req, res) => {
   const row = db.find('planning_sessions', (s) => s.id === req.params.id && s.user_id === req.user.id);
   if (!row) return res.status(404).json({ error: '会话不存在' });
   if (!isChatSession(row) || row.phase === 'legacy') {
@@ -234,7 +240,7 @@ router.post('/sessions/:id/message', async (req, res) => {
       history: row.messages || [],
       question,
     });
-    const updated = db.update('planning_sessions', (s) => s.id === row.id, {
+    const updated = db.updateCurrent('planning_sessions', row, {
       messages: [
         ...(row.messages || []),
         { role: 'user', content: question },
@@ -318,7 +324,12 @@ router.post('/sessions/:id/message', async (req, res) => {
     quickOptions = null;
   }
 
-  const updated = db.update('planning_sessions', (s) => s.id === row.id, {
+  // 回访问候先返回时，仅替换开场白，不应阻止用户保存首条回答。
+  const current = db.find('planning_sessions', (s) => s.id === row.id);
+  const onlyGreetingChanged = current && current.phase === 'ask' && current.answers === row.answers &&
+    !current.messages.some((m) => m.role === 'user');
+  if (onlyGreetingChanged && current !== row) messages[0] = current.messages[0];
+  const updated = db.updateCurrent('planning_sessions', onlyGreetingChanged ? current : row, {
     answers: turn.answers,
     careerState,
     messages,
@@ -329,9 +340,9 @@ router.post('/sessions/:id/message', async (req, res) => {
     updated_at: now(),
   });
   res.json({ session: serialize(updated) });
-});
+}));
 
-router.post('/sessions/:id/wrap-up', async (req, res) => {
+router.post('/sessions/:id/wrap-up', asyncRoute(async (req, res) => {
   const row = db.find('planning_sessions', (s) => s.id === req.params.id && s.user_id === req.user.id);
   if (!row) return res.status(404).json({ error: '会话不存在' });
   if (row.phase !== 'ask') {
@@ -361,7 +372,7 @@ router.post('/sessions/:id/wrap-up', async (req, res) => {
       content: `好，先按目前聊到的整理一版画像，没聊到的标成「待补充」：\n\n${profileCard.text}\n\n${profileCard.confirmPrompt || '以上理解和你的实际情况一致吗？哪些地方需要修改？'}`,
     },
   ];
-  const updated = db.update('planning_sessions', (s) => s.id === row.id, {
+  const updated = db.updateCurrent('planning_sessions', row, {
     careerState,
     messages,
     phase: 'confirm_profile',
@@ -370,9 +381,9 @@ router.post('/sessions/:id/wrap-up', async (req, res) => {
     updated_at: now(),
   });
   res.json({ session: serialize(updated) });
-});
+}));
 
-router.post('/sessions/:id/confirm-profile', async (req, res) => {
+router.post('/sessions/:id/confirm-profile', asyncRoute(async (req, res) => {
   const row = db.find('planning_sessions', (s) => s.id === req.params.id && s.user_id === req.user.id);
   if (!row) return res.status(404).json({ error: '会话不存在' });
 
@@ -383,11 +394,26 @@ router.post('/sessions/:id/confirm-profile', async (req, res) => {
   if (action === 'edit') {
     const note = String(req.body.content || '').trim();
     if (!note) return res.status(400).json({ error: '请写出要修改的内容' });
-    const answers = { ...(row.answers || {}), profileCorrection: note };
+    const profile = { ...row.profile };
+    const answers = {
+      ...row.answers,
+      profileCorrection: [row.answers?.profileCorrection, note].filter(Boolean).join('\n'),
+    };
+    // 仅同步明确的城市修改。自由文本保留原话，供画像重建和后续确认。
+    const city = note.match(/^(?:请)?(?:把|将)?(?:我的)?(?:意向|目标|求职)城市\s*(?:改成|改为|换成|换为|是|[:：])\s*([\p{L}·]{2,12})[。！!]?$/u)?.[1];
+    if (city) {
+      profile.city = city;
+      careerState = {
+        ...careerState,
+        background: { ...careerState.background, targetCities: [city] },
+        constraints: { ...careerState.constraints, targetCities: [city] },
+      };
+    }
     messages.push({ role: 'user', content: `画像要改：${note}` });
     careerState = {
       ...careerState,
       profileConfirmed: false,
+      profileCard: null,
       phase: 'explore',
       uncertainties: {
         ...(careerState.uncertainties || {}),
@@ -398,7 +424,7 @@ router.post('/sessions/:id/confirm-profile', async (req, res) => {
       },
     };
     const profileCard = await buildProfileCard({
-      profile: row.profile,
+      profile,
       answers,
       careerState,
     });
@@ -406,9 +432,10 @@ router.post('/sessions/:id/confirm-profile', async (req, res) => {
     careerState.phase = 'confirm_profile';
     messages.push({
       role: 'assistant',
-      content: `已按你的修改更新：\n\n${profileCard.text}\n\n这次对了吗？对就点「准确」。`,
+      content: `已记录你的修改，请核对画像：\n\n${profileCard.text}\n\n这次对了吗？对就点「准确」。`,
     });
-    const updated = db.update('planning_sessions', (s) => s.id === row.id, {
+    const updated = db.updateCurrent('planning_sessions', row, {
+      profile,
       answers,
       profileCard,
       careerState,
@@ -446,7 +473,7 @@ router.post('/sessions/:id/confirm-profile', async (req, res) => {
     directions: previews,
   };
 
-  const updated = db.update('planning_sessions', (s) => s.id === row.id, {
+  const updated = db.updateCurrent('planning_sessions', row, {
     phase: 'preview',
     previews,
     careerState,
@@ -454,13 +481,15 @@ router.post('/sessions/:id/confirm-profile', async (req, res) => {
     updated_at: now(),
   });
   res.json({ session: serialize(updated) });
-});
+}));
 
-router.post('/sessions/:id/preview-feedback', async (req, res) => {
+router.post('/sessions/:id/preview-feedback', asyncRoute(async (req, res) => {
   const row = db.find('planning_sessions', (s) => s.id === req.params.id && s.user_id === req.user.id);
   if (!row) return res.status(404).json({ error: '会话不存在' });
   const { previewId, feedback } = req.body || {};
-  const previews = (row.previews || []).map((p) => (p.id === previewId ? { ...p, feedback } : p));
+  const previews = (row.previews || []).map((p) =>
+    p.id === previewId && feedback !== 'ask' ? { ...p, feedback } : p,
+  );
 
   let intro = null;
   if (feedback === 'ask') {
@@ -490,16 +519,16 @@ router.post('/sessions/:id/preview-feedback', async (req, res) => {
     },
   };
 
-  const updated = db.update('planning_sessions', (s) => s.id === row.id, {
+  const updated = db.updateCurrent('planning_sessions', row, {
     previews,
     careerState,
     updated_at: now(),
   });
   res.json({ session: serialize(updated), intro });
-});
+}));
 
 /** 单个方向不满意：只换掉这一个，其他保留 */
-router.post('/sessions/:id/previews/:previewId/replace', async (req, res) => {
+router.post('/sessions/:id/previews/:previewId/replace', asyncRoute(async (req, res) => {
   const row = db.find('planning_sessions', (s) => s.id === req.params.id && s.user_id === req.user.id);
   if (!row) return res.status(404).json({ error: '会话不存在' });
   if (row.phase !== 'preview') return res.status(400).json({ error: '当前不在方向推荐阶段' });
@@ -533,16 +562,16 @@ router.post('/sessions/:id/previews/:previewId/replace', async (req, res) => {
       directions: previews,
     },
   };
-  const updated = db.update('planning_sessions', (s) => s.id === row.id, {
+  const updated = db.updateCurrent('planning_sessions', row, {
     previews,
     careerState,
     updated_at: now(),
   });
   res.json({ session: serialize(updated) });
-});
+}));
 
 /** 岗位详情内追问对话 */
-router.post('/sessions/:id/previews/:previewId/chat', async (req, res) => {
+router.post('/sessions/:id/previews/:previewId/chat', asyncRoute(async (req, res) => {
   const row = db.find('planning_sessions', (s) => s.id === req.params.id && s.user_id === req.user.id);
   if (!row) return res.status(404).json({ error: '会话不存在' });
 
@@ -566,14 +595,14 @@ router.post('/sessions/:id/previews/:previewId/chat', async (req, res) => {
     ...item,
     chat: [...(item.chat || []), { role: 'user', content: question }, { role: 'assistant', content: reply, reasoning: jobReasoning }],
   };
-  const updated = db.update('planning_sessions', (s) => s.id === row.id, {
+  const updated = db.updateCurrent('planning_sessions', row, {
     previews,
     updated_at: now(),
   });
   res.json({ session: serialize(updated) });
-});
+}));
 
-router.post('/sessions/:id/report', async (req, res) => {
+router.post('/sessions/:id/report', asyncRoute(async (req, res) => {
   const row = db.find('planning_sessions', (s) => s.id === req.params.id && s.user_id === req.user.id);
   if (!row) return res.status(404).json({ error: '会话不存在' });
   const report = await generateCareerReport({
@@ -594,7 +623,7 @@ router.post('/sessions/:id/report', async (req, res) => {
     ...(row.careerState || {}),
     phase: 'deepen',
   };
-  const updated = db.update('planning_sessions', (s) => s.id === row.id, {
+  const updated = db.updateCurrent('planning_sessions', row, {
     report,
     messages,
     careerState,
@@ -603,6 +632,6 @@ router.post('/sessions/:id/report', async (req, res) => {
     updated_at: now(),
   });
   res.json({ session: serialize(updated) });
-});
+}));
 
 export default router;

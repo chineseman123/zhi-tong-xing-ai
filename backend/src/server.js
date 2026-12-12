@@ -14,7 +14,6 @@ import { hasLlm } from './services/ai.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
-const PORT = process.env.PORT || 3001;
 
 app.use(
   cors({
@@ -23,11 +22,6 @@ app.use(
   }),
 );
 app.use(express.json({ limit: '2mb' }));
-// 部署时上传文件放持久磁盘 DATA_DIR 下，本地开发用 backend/uploads
-const uploadDir = process.env.DATA_DIR
-  ? path.join(path.resolve(process.env.DATA_DIR), 'uploads')
-  : path.join(__dirname, '..', 'uploads');
-app.use('/uploads', express.static(uploadDir));
 
 app.get('/api/health', (_req, res) => {
   res.json({
@@ -56,11 +50,10 @@ if (fs.existsSync(path.join(webDir, 'index.html'))) {
 }
 
 app.use((err, _req, res, _next) => {
-  console.error(err);
-  res.status(500).json({ error: err.message || '服务器错误' });
+  if (res.headersSent) return _next(err);
+  const status = err.status >= 400 && err.status < 600 ? err.status : 500;
+  if (status >= 500) console.error(err);
+  res.status(status).json({ error: err.message || '服务器错误' });
 });
 
-app.listen(PORT, () => {
-  console.log(`职同行AI 后端已启动: http://localhost:${PORT}`);
-  console.log(`DeepSeek LLM: ${hasLlm() ? '已配置' : '未配置（使用本地模板）'}`);
-});
+export default app;

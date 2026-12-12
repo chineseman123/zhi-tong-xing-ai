@@ -99,7 +99,7 @@ export default function Dashboard() {
               </BarChart>
             </ResponsiveContainer>
           </div>
-          <p className="muted">今日投递 {stats?.todayCount ?? 0} 份，本周累计 {stats?.weekCount ?? 0} 份</p>
+          <p className="muted">今日投递 {stats?.todayCount ?? 0} 份，近 7 天累计 {stats?.weekCount ?? 0} 份</p>
         </section>
       </div>
 

@@ -241,7 +241,7 @@ function mergeAnswers(prev, patch) {
       const raw = patch.constraints;
       if (Array.isArray(raw)) next.constraints = raw;
       else if (typeof raw === 'string') {
-        if (/没有|无|都能接受/.test(raw)) {
+        if (/^(?:没有|无|都能接受|都可以|没有禁忌|没有不能接受的)[。！! ]*$/.test(raw.trim())) {
           next.constraints = [];
           next.constraintsConfirmed = true;
         } else next.constraints = raw.split(/[、,，]/).map((s) => s.trim()).filter(Boolean);
@@ -524,8 +524,8 @@ export async function converseTurn({
       reply: `${fb.reply}（模型暂不可用：${err.message}）`,
       answers: nextAnswers,
       careerState: state,
-      ready: false,
-      action: 'probe',
+      ready: fb.ready,
+      action: fb.action,
       profileCard: null,
       quickOptions: fb.quickOptions || null,
     };
@@ -536,6 +536,7 @@ export async function buildProfileCard({ profile, answers, careerState }) {
   if (careerState?.profileCard?.text) return careerState.profileCard;
   const state = careerState || emptyCareerState(profile);
   const fallback = profileCardFromState(profile, { ...state, legacyAnswers: answers }, null);
+  if (answers?.profileCorrection) fallback.text += `\n用户修正（以最新为准）：${answers.profileCorrection}`;
 
   if (!hasLlm() || !envKey()) return fallback;
 

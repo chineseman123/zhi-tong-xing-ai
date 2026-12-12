@@ -2,11 +2,16 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api, getToken } from '../api';
 
+// 与投递统计一致，按北京时间记录自然日。
+function today() {
+  return new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10);
+}
+
 const EMPTY_FORM = {
   company: '',
   position: '',
   city: '',
-  applyDate: new Date().toISOString().slice(0, 10),
+  applyDate: today(),
   link: '',
   resumeId: '',
   stageExam: false,
@@ -190,7 +195,7 @@ export default function Workbench() {
             className="btn"
             type="button"
             onClick={() => {
-              setForm({ ...EMPTY_FORM, applyDate: new Date().toISOString().slice(0, 10) });
+              setForm({ ...EMPTY_FORM, applyDate: today() });
               setResumePickerOpen(false);
               setModal('create');
             }}
